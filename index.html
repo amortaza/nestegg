@@ -405,6 +405,47 @@ header {
 .money-step button:hover { color: var(--color); }
 #source-dialog .money-step button { font-size: 9px; line-height: 11px; }
 .source.investment .head, .source.investment .tail { border-style: dashed; }
+.source.crypto-funded { display: grid; height: auto; min-height: 110px; }
+.source.crypto-funded .head, .source.crypto-funded .tail {
+  position: relative;
+  grid-area: 1 / 1;
+  height: auto;
+  padding-block: 6px;
+}
+.crypto-panel, .crypto-toggle {
+  --color: #77dcdf;
+  background: #19333b;
+  border: 1px solid #377681;
+  border-radius: 4px;
+  color: var(--color);
+}
+.crypto-panel:not([hidden]) {
+  display: grid;
+  gap: 2px;
+  padding: 4px 6px;
+}
+.crypto-panel .row { justify-content: space-between; gap: 8px; }
+.crypto-settings label { cursor: auto; }
+.crypto-settings input {
+  width: 48px;
+  padding: 0 2px;
+  background: #132a32;
+  border: 0;
+  border-bottom: 1px dashed #377681;
+  color: #e6e9ef;
+  font: inherit;
+}
+.head .crypto-settings input { border-bottom: 1px dashed #377681; }
+.crypto-settings input.crypto-initial { width: 70px; }
+.crypto-toggle {
+  padding: 1px 5px;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.crypto-toggle:hover { background: #254852; }
+.crypto-net { color: #7ddc9f; white-space: nowrap; }
 .source.mirror .head, .source.mirror .tail { border-style: dotted; cursor: default; }
 .mirror-name { font-weight: 600; margin-right: 4px; }
 .mirror-note { font-size: 11px; color: #8a93a6; }
@@ -500,6 +541,9 @@ button.date:hover { color: var(--color); text-decoration: underline; }
 #source-dialog .prop input { width: 160px; }
 #source-dialog .prop input.amount, #source-dialog .prop input.initial, #source-dialog .prop input.contribution { width: 134px; margin-left: 4px; }
 #source-dialog .prop input.pct, #source-dialog .prop input.growth, #source-dialog .prop input.income-growth, #source-dialog .prop input.tax-pct, #source-dialog .prop input.match-pct { width: 148px; margin-right: 4px; }
+#source-dialog .crypto-contribution { flex-wrap: wrap; justify-content: flex-start; gap: 4px 8px; }
+#source-dialog .crypto-contribution input.contribution { width: 76px; }
+#source-dialog .crypto-settings { margin-top: 6px; font-size: 13px; }
 #source-dialog .prop input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--color); cursor: pointer; }
 #source-dialog [hidden] { display: none; }
 #source-dialog .prop input:focus { outline: 1px solid var(--color); }
@@ -1138,8 +1182,8 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
         <div class="app-note">
           <h3>In this app</h3>
           <ul>
-            <li>Contribution and match are fixed monthly amounts with steady growth. Deferral, catch-up and combined limits, match caps and vesting aren't applied or checked.</li>
-            <li>The mirrored expense is your contribution only; the employer match isn't counted as your expense.</li>
+            <li>The match is based on the amount contributed, not the gross crypto sale. Deferral, catch-up and combined limits, match caps and vesting aren't applied or checked.</li>
+            <li>Cash contributions create a mirrored expense that excludes the employer match. Crypto contributions use sale proceeds after conversion tax instead.</li>
             <li><em>Tax on withdrawal</em> is applied to the whole ending balance for the &ldquo;after tax&rdquo; value and to each payout. For Roth deferrals, set it to 0%&mdash;the app then treats every payout as qualified.</li>
             <li>The early-withdrawal tax, its exceptions, and RMDs aren't modeled. The payout uses the withdrawal % you choose, which may be less than an RMD.</li>
           </ul>
@@ -1324,7 +1368,7 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   <script>
 'use strict';
 
-const APP_VERSION = 'v1.5';
+const APP_VERSION = 'v1.6';
 const LATEST_VERSION_URL = 'https://raw.githubusercontent.com/amortaza/nestegg/main/latest';
 const UPDATE_CHECK_MS = 60 * 60 * 1000;
 
@@ -1340,6 +1384,7 @@ const HEAD_W = 140;
 const TAIL_W = 120;
 const MAX_NODE_W = 400;
 const LANE_H = 130; // 110px node + 20px gap
+const LANE_GAP = 20;
 const LANES_TOP = 34; // section header bottom (24px) + 10px gap
 const BAR_H = 200;
 const COLORS = ['#5fd38d'];
@@ -1454,12 +1499,13 @@ const inflationFactor = (m) => Math.pow(
 // Default names start this way, so a source must be renamed before it can count.
 const canActivate = (s) => !/^(Expense|Income)/.test(s.name);
 
+const monthlyGrowthRatio = (pct) => Math.pow(1 + pct / 100, 1 / 12);
+
 // Each month the pot pays out (yearly % / 12) of its current balance, then the rest compounds at the yearly growth rate.
 // Investment-pane nodes never pay out.
 function investmentRates(s) {
   const withdraw = s.kind === 'investment' ? 0 : s.withdrawPct / 100 / 12;
-  const growth = Math.pow(1 + s.growthPct / 100, 1 / 12) - 1;
-  return { withdraw, ratio: (1 - withdraw) * (1 + growth) };
+  return { withdraw, ratio: (1 - withdraw) * monthlyGrowthRatio(s.growthPct) };
 }
 
 function grossAt(s, m) {
@@ -1476,24 +1522,48 @@ const itemsTotal = (items) => items.reduce((sum, item) => (item.active ? sum + i
 const taxPctOf = (s) => (s.kind === 'expense' ? 0 : s.taxPct);
 const amountAt = (s, m) => grossAt(s, m) * (1 - taxPctOf(s) / 100);
 
+const contributionMultiplier = (s) => 1 + (INVESTMENT_TYPES[s.investmentType].match ? s.matchPct : 0) / 100;
+const cryptoSaleTax = (s, sale) => sale * (s.cryptoFunding.taxPct / 100);
+
+function cryptoProjection(s, end) {
+  const cryptoGrowth = monthlyGrowthRatio(s.cryptoFunding.growthPct);
+  const investmentGrowth = monthlyGrowthRatio(s.growthPct);
+  const multiplier = contributionMultiplier(s);
+  let investmentBalance = s.initial;
+  let cryptoBalance = s.cryptoFunding.initial;
+  let withdrawn = 0;
+  let taxes = 0;
+  for (let month = s.start; month < end; month++) {
+    const sale = Math.min(s.contribution, cryptoBalance);
+    const tax = cryptoSaleTax(s, sale);
+    withdrawn += sale;
+    taxes += tax;
+    cryptoBalance = (cryptoBalance - sale) * cryptoGrowth;
+    investmentBalance = investmentBalance * investmentGrowth + (sale - tax) * multiplier;
+  }
+  return { investmentBalance, cryptoBalance, withdrawn, taxes };
+}
+
 function balanceAt(s, m) {
+  if (s.cryptoFunding) return cryptoProjection(s, m).investmentBalance;
   const { ratio } = investmentRates(s);
   const n = m - s.start;
   const grown = s.initial * Math.pow(ratio, n);
   if (s.kind !== 'investment') return grown;
   // Contributions (plus any employer match) land at the end of each month, then compound.
-  const monthly = s.contribution * (1 + (INVESTMENT_TYPES[s.investmentType].match ? s.matchPct : 0) / 100);
+  const monthly = s.contribution * contributionMultiplier(s);
   const g = ratio - 1;
   return grown + (Math.abs(g) < 1e-12 ? monthly * n : (monthly * (Math.pow(ratio, n) - 1)) / g);
 }
 const remainingBalance = (s) => balanceAt(s, s.end);
 
-function afterTaxBalance(s) {
-  const balance = remainingBalance(s);
+function afterTaxBalance(s, crypto = s.cryptoFunding ? cryptoProjection(s, s.end) : null) {
+  const balance = crypto?.investmentBalance ?? remainingBalance(s);
   const tax = INVESTMENT_TYPES[s.investmentType].taxLabel ? s.taxPct / 100 : 0;
   if (s.investmentType !== 'stock') return balance * (1 - tax);
   // Only growth is taxed; the money you put in comes back out tax-free.
-  const basis = s.initial + s.contribution * (s.end - s.start);
+  const contributions = crypto ? crypto.withdrawn - crypto.taxes : s.contribution * (s.end - s.start);
+  const basis = s.initial + contributions;
   return balance - Math.max(0, balance - basis) * tax;
 }
 
@@ -1700,6 +1770,13 @@ function applySavedState(saved) {
         contribution: Number.isFinite(s.contribution) ? Math.max(0, s.contribution) : 0,
         matchPct: Number.isFinite(s.matchPct) ? clamp(s.matchPct, 0, 200) : 0,
         payoutPct: Number.isFinite(s.payoutPct) ? clamp(s.payoutPct, 0, 100) : DEFAULT_PAYOUT_PCT,
+        cryptoFunding: kind === 'investment' && s.cryptoFunding && typeof s.cryptoFunding === 'object'
+          ? {
+            initial: Number.isFinite(s.cryptoFunding.initial) ? Math.max(0, s.cryptoFunding.initial) : 0,
+            taxPct: Number.isFinite(s.cryptoFunding.taxPct) ? clamp(s.cryptoFunding.taxPct, 0, 100) : 0,
+            growthPct: Number.isFinite(s.cryptoFunding.growthPct) ? clamp(s.cryptoFunding.growthPct, -100, 100) : 0,
+          }
+          : null,
       };
     });
 
@@ -2157,6 +2234,7 @@ function newSource(kind, start, end, fields = {}) {
     contribution: 0,
     matchPct: 0,
     payoutPct: DEFAULT_PAYOUT_PCT,
+    cryptoFunding: null,
     ...fields,
   };
   state.sources.push(s);
@@ -2200,7 +2278,7 @@ function toggleInvestment(s) {
 
 const allSources = () => [...state.sources, ...mirrors.values()];
 
-// Each active investment gets an expense for its contribution and an income pot paying out its ending balance.
+// Active investments get an income pot for the ending balance; cash contributions also get an expense.
 function syncMirrors() {
   const live = new Set();
   const upsert = (inv, id, base, fields) => {
@@ -2221,8 +2299,10 @@ function syncMirrors() {
   const payoutEnd = Math.min(maxYear === null ? rangeEnd() : yearEnd(maxYear), rangeEnd());
   for (const inv of state.sources) {
     if (inv.kind !== 'investment' || !inv.active) continue;
-    upsert(inv, `expense-${inv.id}`, { kind: 'expense', color: EXPENSE_COLORS[0] },
-      { monthly: inv.contribution, start: inv.start, end: inv.end });
+    if (!inv.cryptoFunding) {
+      upsert(inv, `expense-${inv.id}`, { kind: 'expense', color: EXPENSE_COLORS[0] },
+        { monthly: inv.contribution, start: inv.start, end: inv.end });
+    }
     if (payoutEnd <= inv.end) continue;
     upsert(inv, `income-${inv.id}`, { kind: 'income', investment: true, color: COLORS[0] }, {
       start: inv.end,
@@ -2299,7 +2379,9 @@ function createSourceEl(s) {
   const amountRows = isPot
     ? `<div class="row">$<input type="text" inputmode="numeric" class="initial" title="Initial amount">${MONEY_STEPPER}</div>
        ${s.investment ? '<div class="row"><input type="number" class="pct" min="0" max="100" step="0.1" title="Yearly withdrawal % of current balance">% draw/yr</div>' : ''}
-       ${isInvestment ? `<div class="row">$<input type="text" inputmode="numeric" class="contribution" title="Monthly contribution">${MONEY_STEPPER}/mo${type.match ? ' <input type="number" class="match-pct" min="0" max="200" step="1" title="Employer match, % of your contribution">% match' : ''}</div>` : ''}
+      ${isInvestment ? `<div class="row">$<input type="text" inputmode="numeric" class="contribution" title="Monthly contribution">${MONEY_STEPPER}/mo ${CRYPTO_NET_LABEL} ${CRYPTO_TOGGLE}</div>
+      ${CRYPTO_SETTINGS}
+      ${type.match ? '<div class="row"><input type="number" class="match-pct" min="0" max="200" step="1" title="Employer match, % of your contribution">% match</div>' : ''}` : ''}
        <div class="row growth-row"><input type="number" class="growth" min="-100" max="100" step="0.1" title="Yearly growth %">% growth/yr</div>
        ${isInvestment && type.taxLabel ? `<div class="row tax-row"><input type="number" class="tax-pct" min="0" max="100" step="0.1" title="${type.taxLabel}">% ${type.taxLabel.toLowerCase()}</div>` : ''}`
     : `<div class="row">$${amountField(s)}/mo${s.kind === 'expense' ? ` ${lineItemsButton(s)}` : ''}</div>
@@ -2324,7 +2406,7 @@ function createSourceEl(s) {
       <button type="button" class="edge-jump to-death" title="Move end to planned maximum age of user" aria-label="Move end to planned maximum age of user">&rarr;</button>
       <div class="total"></div>
       ${s.investment ? '<div class="remaining"></div>' : ''}
-      ${isInvestment ? '<div class="after-tax"></div>' : ''}
+      ${isInvestment ? `<div class="after-tax"></div>${CRYPTO_SUMMARY}` : ''}
       <div class="date end"></div>
     </div>`;
 
@@ -2374,7 +2456,9 @@ function createSourceEl(s) {
     if (s.kind === 'income') bindIncomeGrowthInput(q('.income-growth'), s);
   }
   if (s.kind === 'expense') q('.items-btn').addEventListener('click', () => openLineItems(s));
+  let updateCrypto;
   if (isInvestment) {
+    updateCrypto = bindCryptoControls(q, s);
     bindMoneyInput(q('.contribution'), 100, () => s.contribution, (v) => { s.contribution = v; });
     if (type.match) bindMatchInput(q('.match-pct'), s);
     if (type.taxLabel) bindTaxInput(q('.tax-pct'), s);
@@ -2393,6 +2477,11 @@ function createSourceEl(s) {
     totalLabel: q('.total'),
     remainingLabel: q('.remaining'),
     afterTaxLabel: q('.after-tax'),
+    cryptoSummary: q('.crypto-summary'),
+    cryptoRemaining: q('.crypto-remaining'),
+    cryptoWithdrawn: q('.crypto-withdrawn'),
+    cryptoTaxes: q('.crypto-taxes'),
+    updateCrypto,
     activeBox: q('.active'),
   };
   enableEdgeDrag(refs.head, s, 'start');
@@ -2514,6 +2603,67 @@ const MONEY_FINE_STEPS = [[2000, 100], [5000, 200], [10000, 500], [50000, 1000],
 const moneyFineStep = (v) => MONEY_FINE_STEPS.find(([below]) => v < below)?.[1] ?? 100000;
 const MONEY_STEPPER = `<span class="money-step"><button type="button" class="money-up" title="Increase" aria-label="Increase">&#9650;</button><button type="button" class="money-down" title="Decrease" aria-label="Decrease">&#9660;</button></span>`;
 
+const CRYPTO_TOGGLE = '<button type="button" class="crypto-toggle" aria-expanded="false">Make crypto source</button>';
+const CRYPTO_NET_LABEL = '<span class="crypto-net" title="After conversion tax when the full monthly amount can be sold" hidden></span>';
+const CRYPTO_SETTINGS = `<div class="crypto-panel crypto-settings" role="group" aria-label="Crypto source" hidden>
+  <label class="row"><span>Initial Amount</span><span>$<input type="text" inputmode="numeric" class="crypto-initial">${MONEY_STEPPER}</span></label>
+  <label class="row"><span>Conversion Tax</span><span><input type="number" class="crypto-tax" min="0" max="100" step="0.1">%</span></label>
+  <label class="row"><span>Growth Rate</span><span><input type="number" class="crypto-growth" min="-100" max="100" step="0.1">%/yr</span></label>
+</div>`;
+const CRYPTO_SUMMARY = `<div class="crypto-panel crypto-summary" role="group" aria-label="Crypto totals" hidden>
+  <div class="row"><span>Crypto remaining</span><strong class="crypto-remaining"></strong></div>
+  <div class="row"><span>Total withdrawn</span><strong class="crypto-withdrawn"></strong></div>
+  <div class="row"><span>Taxes paid</span><strong class="crypto-taxes"></strong></div>
+</div>`;
+
+function bindCryptoControls(q, s) {
+  const button = q('.crypto-toggle');
+  const settings = q('.crypto-settings');
+  const net = q('.crypto-net');
+  const initial = q('.crypto-initial');
+  const tax = q('.crypto-tax');
+  const growth = q('.crypto-growth');
+
+  const sync = () => {
+    const funding = s.cryptoFunding;
+    const enabled = Boolean(funding);
+    if (settings.hidden === enabled) {
+      settings.hidden = !enabled;
+      net.hidden = !enabled;
+      button.textContent = enabled ? 'Remove crypto source' : 'Make crypto source';
+      button.setAttribute('aria-expanded', String(enabled));
+      if (enabled) {
+        initial.value = withCommas(funding.initial);
+        tax.value = funding.taxPct;
+        growth.value = funding.growthPct;
+      }
+    }
+    if (enabled) net.textContent = `(post tax ${money(s.contribution - cryptoSaleTax(s, s.contribution))})`;
+  };
+
+  button.addEventListener('click', () => {
+    s.cryptoFunding = s.cryptoFunding ? null : { initial: 0, taxPct: 0, growthPct: 0 };
+    sync();
+    render();
+    if (s.cryptoFunding) {
+      initial.focus();
+      initial.select();
+    }
+  });
+  bindMoneyInput(initial, 1000, () => s.cryptoFunding?.initial ?? 0, (v) => { s.cryptoFunding.initial = v; });
+  tax.addEventListener('input', () => {
+    s.cryptoFunding.taxPct = clamp(Number(tax.value) || 0, 0, 100);
+    sync();
+    render();
+  });
+  growth.addEventListener('input', () => {
+    s.cryptoFunding.growthPct = clamp(Number(growth.value) || 0, -100, 100);
+    render();
+  });
+  sync();
+  return sync;
+}
+
 // Honors a leading '-' and the first '.', ignores '$', commas and the like; `text` keeps what was typed.
 function parseMoneyText(raw) {
   const sign = /^[^\d.]*-/.test(raw) ? '-' : '';
@@ -2594,7 +2744,7 @@ function moveStartToNextYear(s, anchor) {
 
 function enableEdgeDrag(handle, s, edge) {
   handle.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.target.closest('input, button')) return;
+    if (e.button !== 0 || e.target.closest('input, button, label')) return;
     e.preventDefault();
     handle.setPointerCapture(e.pointerId);
     dragging = true;
@@ -2657,15 +2807,16 @@ function layoutSources(kind) {
   for (const s of visible) updateSourceLabels(s);
   const placed = visible
     .map((s) => {
-      const { head, tail } = sourceEls.get(s.id);
+      const { root, head, tail } = sourceEls.get(s.id);
       const tailW = tail.offsetWidth;
       // Head sits left of the start month, tail sits right of the end month.
-      return { s, tailW, x0: monthToX(s.start) - head.offsetWidth, x1: monthToX(s.end) + tailW };
+      return { s, tailW, height: root.offsetHeight, x0: monthToX(s.start) - head.offsetWidth, x1: monthToX(s.end) + tailW };
     })
     .sort((a, b) => a.x0 - b.x0 || (a.s.mirrorOf ?? a.s.id) - (b.s.mirrorOf ?? b.s.id));
 
   // Lanes are frozen while dragging; otherwise each source keeps its previous lane unless it now overlaps.
   const laneEnds = [];
+  const laneHeights = [];
   const isFree = (lane, x0) => laneEnds[lane] === undefined || laneEnds[lane] + 6 <= x0;
   const assignLanes = (group, base) => {
     for (const p of group) {
@@ -2677,21 +2828,28 @@ function layoutSources(kind) {
       }
       laneOf.set(p.s.id, lane);
       laneEnds[lane] = Math.max(laneEnds[lane] ?? -Infinity, p.x1);
-      positionSource(p, lane);
+      laneHeights[lane] = Math.max(laneHeights[lane] ?? LANE_H, p.height + LANE_GAP);
     }
   };
-  // Mirrored contributions always take the top lanes.
+  // Mirrors always take the top lanes.
   assignLanes(placed.filter((p) => p.s.mirrorOf), 0);
   assignLanes(placed.filter((p) => !p.s.mirrorOf), laneEnds.length);
-  KINDS[kind].bar.style.height = `${Math.max(BAR_H, LANES_TOP + laneEnds.length * LANE_H + 8)}px`;
+  let top = LANES_TOP;
+  const laneTops = Array.from(laneEnds, (_, lane) => {
+    const offset = top;
+    top += laneHeights[lane] ?? LANE_H;
+    return offset;
+  });
+  for (const p of placed) positionSource(p, laneTops[laneOf.get(p.s.id)]);
+  KINDS[kind].bar.style.height = `${Math.max(BAR_H, top + 8)}px`;
 }
 
-function positionSource({ s, tailW, x0, x1 }, lane) {
+function positionSource({ s, tailW, x0, x1 }, top) {
   const el = sourceEls.get(s.id);
   const width = x1 - x0;
   el.root.style.left = `${x0}px`;
   el.root.style.width = `${width}px`;
-  el.root.style.top = `${LANES_TOP + lane * LANE_H}px`;
+  el.root.style.top = `${top}px`;
   el.root.classList.toggle('inactive', !s.active);
   el.head.style.left = '0px';
   el.tail.style.left = `${width - tailW}px`;
@@ -2701,6 +2859,17 @@ function updateSourceLabels(s) {
   const el = sourceEls.get(s.id);
   el.head.style.minWidth = `${s.headW}px`;
   el.tail.style.minWidth = `${s.tailW}px`;
+  el.updateCrypto?.();
+  const crypto = s.cryptoFunding ? cryptoProjection(s, s.end) : null;
+  if (el.cryptoSummary) {
+    el.root.classList.toggle('crypto-funded', Boolean(crypto));
+    el.cryptoSummary.hidden = !crypto;
+    if (crypto) {
+      el.cryptoRemaining.textContent = money(crypto.cryptoBalance);
+      el.cryptoWithdrawn.textContent = money(crypto.withdrawn);
+      el.cryptoTaxes.textContent = money(crypto.taxes);
+    }
+  }
 
   const showDateWithAge = (label, prefix, m) => {
     const age = ageAt(m);
@@ -2712,10 +2881,10 @@ function updateSourceLabels(s) {
   el.startLabel.title = `Starts ${monthLabel(s.start)}${s.mirrorOf ? '' : ' \u2014 click to change dates'}`;
   showDateWithAge(el.endLabel, 'to ', s.end - 1);
   el.totalLabel.textContent = s.kind === 'investment'
-    ? `${money(remainingBalance(s))} balance`
+    ? `${money(crypto?.investmentBalance ?? remainingBalance(s))} balance`
     : money(sourceTotal(s)) + (s.kind === 'income' ? ' withdrawn' : '');
   if (el.remainingLabel) el.remainingLabel.textContent = `Remaining ${money(remainingBalance(s))}`;
-  if (el.afterTaxLabel) el.afterTaxLabel.textContent = `${money(afterTaxBalance(s))} after tax`;
+  if (el.afterTaxLabel) el.afterTaxLabel.textContent = `${money(afterTaxBalance(s, crypto))} after tax`;
 }
 
 // ---------- Context menu ----------
@@ -2905,7 +3074,14 @@ function renderSourceForm(s) {
   const investmentRows = s.kind !== 'expense'
     ? `<label class="prop invest-row">Initial amount <span>$<input type="text" inputmode="numeric" class="initial">${MONEY_STEPPER}</span></label>
       ${s.kind === 'income' ? '<label class="prop invest-row">Withdrawal / yr <span><input type="number" class="pct" min="0" max="100" step="0.1">%</span></label>' : ''}
-      ${isInvestment ? `<label class="prop invest-row">Monthly contribution <span>$<input type="text" inputmode="numeric" class="contribution">${MONEY_STEPPER}</span></label>` : ''}
+      ${isInvestment ? `<div class="invest-row">
+        <div class="prop crypto-contribution">
+          <label for="new-contribution">Monthly contribution</label>
+          <span>$<input id="new-contribution" type="text" inputmode="numeric" class="contribution">${MONEY_STEPPER}/mo ${CRYPTO_NET_LABEL}</span>
+          ${CRYPTO_TOGGLE}
+        </div>
+        ${CRYPTO_SETTINGS}
+      </div>` : ''}
       ${isInvestment && type.match ? '<label class="prop invest-row">Employer match <span><input type="number" class="match-pct" min="0" max="200" step="1">%</span></label>' : ''}
       <label class="prop invest-row">Growth / yr <span><input type="number" class="growth" min="-100" max="100" step="0.1">%</span></label>
       ${isInvestment && type.taxLabel ? `<label class="prop invest-row">${type.taxLabel} <span><input type="number" class="tax-pct" min="0" max="100" step="0.1">%</span></label>` : ''}`
@@ -2962,7 +3138,8 @@ function renderSourceForm(s) {
     q('.growth').addEventListener('input', (e) => { s.growthPct = clamp(Number(e.target.value) || 0, -100, 100); render(); });
   }
   if (isInvestment) {
-    bindMoneyInput(q('.contribution'), 100, () => s.contribution, (v) => { s.contribution = v; });
+    const updateCrypto = bindCryptoControls(q, s);
+    bindMoneyInput(q('.contribution'), 100, () => s.contribution, (v) => { s.contribution = v; updateCrypto(); });
     if (type.match) bindMatchInput(q('.match-pct'), s);
     if (type.taxLabel) bindTaxInput(q('.tax-pct'), s);
   }
