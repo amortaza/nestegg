@@ -379,6 +379,72 @@ dialog:not(#font-settings) {
 .edge-jump:hover { color: var(--color); }
 .head .edge-jump { left: 7px; }
 .tail .edge-jump { right: 7px; }
+.add-withdrawal, .withdrawal-track, #withdrawal-dialog, #withdrawal-amount-card {
+  --withdrawal-accent: #5fd38d;
+  --withdrawal-end-color: #3aa867;
+  --withdrawal-highlight: #a6efbb;
+}
+.add-withdrawal {
+  align-self: flex-end;
+  margin-top: auto;
+  padding: 2px 6px;
+  background: #232c40;
+  border: 1px solid var(--withdrawal-accent);
+  border-radius: 4px;
+  color: var(--withdrawal-highlight);
+  font: inherit;
+  font-size: calc(11px * var(--font-menus-scale, 1));
+  cursor: pointer;
+}
+.add-withdrawal:hover { background: color-mix(in srgb, var(--withdrawal-accent) 16%, #232c40); }
+.withdrawal-track, .withdrawal-period {
+  position: absolute;
+  inset-block: 0;
+  pointer-events: none;
+}
+.withdrawal-band {
+  position: absolute;
+  inset: 37.5% 0;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--withdrawal-accent) 26%, transparent);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.withdrawal-band:hover { background: color-mix(in srgb, var(--withdrawal-accent) 35%, transparent); }
+.withdrawal-shortfall {
+  position: absolute;
+  inset-block: 0;
+  background: repeating-linear-gradient(135deg, #e05252 0 2px, #60272e 2px 6px);
+  pointer-events: none;
+}
+.withdrawal-marker {
+  position: absolute;
+  inset-block: 0;
+  width: min(14px, 42%);
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  cursor: ew-resize;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.withdrawal-marker::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: min(5px, 100%);
+  border-radius: 2px;
+  background: var(--withdrawal-accent);
+  pointer-events: none;
+}
+.withdrawal-start, .withdrawal-start::before { left: 0; }
+.withdrawal-end, .withdrawal-end::before { right: 0; }
+.withdrawal-end::before { background: var(--withdrawal-end-color); }
+.withdrawal-marker:is(:hover, :active, :focus-visible)::before { background: var(--withdrawal-highlight); }
+.withdrawal-marker:focus-visible::before { outline: 1px solid #e5faeb; outline-offset: -1px; }
 
 .row { display: flex; align-items: center; gap: 4px; }
 .row .date { flex: none; }
@@ -694,7 +760,8 @@ button.date:hover { color: var(--color); text-decoration: underline; }
 #source-dialog .line-items-section summary:hover { color: #e6e9ef; }
 #source-dialog .line-items-section[open] summary { margin-bottom: 8px; }
 
-#confirm-dialog {
+#withdrawal-dialog { --color: var(--withdrawal-accent); }
+#confirm-dialog, #withdrawal-dialog {
   width: 320px;
   padding: 16px;
   background: color-mix(in srgb, var(--color) 12%, #171e2e);
@@ -705,17 +772,22 @@ button.date:hover { color: var(--color); text-decoration: underline; }
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
   font-size: var(--font-menus, 13px);
 }
-#confirm-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
-#confirm-dialog h2 {
+#confirm-dialog::backdrop, #withdrawal-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+#confirm-dialog h2, #withdrawal-dialog h2 {
   margin: 0 0 8px;
   font-size: var(--font-menus, 13px);
   color: var(--color);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-#confirm-dialog p { margin: 0 0 12px; line-height: 1.5; }
-#confirm-dialog .danger { border-color: #e05252; color: #f2a0a0; }
-#confirm-dialog .danger:hover { background: #3a1a1a; }
+#confirm-dialog p, #withdrawal-dialog p { margin: 0 0 12px; line-height: 1.5; }
+#withdrawal-dialog .withdrawal-amount-row { margin-bottom: 12px; }
+.withdrawal-amount-field { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+#withdrawal-amount { width: min(7em, 32vw); appearance: textfield; }
+#withdrawal-amount::-webkit-inner-spin-button { appearance: none; }
+#withdrawal-dialog .money-step button { font-size: 9px; line-height: 11px; }
+#confirm-dialog .danger, #withdrawal-dialog .danger { border-color: #e05252; color: #f2a0a0; }
+#confirm-dialog .danger:hover, #withdrawal-dialog .danger:hover { background: #3a1a1a; }
 
 #dates-dialog {
   width: 340px;
@@ -1040,7 +1112,7 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   font-size: var(--font-menus, 13px);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
-#drag-label {
+#drag-label, #withdrawal-amount-card {
   position: fixed;
   z-index: 10;
   padding: 4px 8px;
@@ -1054,6 +1126,14 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   overflow-wrap: anywhere;
   pointer-events: none;
 }
+#withdrawal-amount-card { border-color: var(--withdrawal-end-color); color: var(--withdrawal-highlight); font-weight: 400; }
+.withdrawal-after-tax { margin: 6px 0; color: #fff; }
+.withdrawal-requested-amount { margin-bottom: 6px; }
+.withdrawal-breakdown { padding-inline-start: 8px; font-size: 0.8em; }
+.withdrawal-tax-total { margin-top: 6px; color: #f5c542; }
+.withdrawal-order-note { display: block; margin-top: 6px; color: #a6afbf; font-size: 0.9em; }
+#drag-label .investment-age-newer { color: #c6a9ff; }
+#drag-label .investment-age-older { color: #a6afbf; }
 #tooltip, .font-sample-hover {
   font-size: var(--font-hover, 12px);
   font-variant-numeric: tabular-nums;
@@ -1179,6 +1259,7 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   </div>
 
   <div id="drag-label" hidden></div>
+  <div id="withdrawal-amount-card" hidden></div>
 
   <div id="notice" role="alert" hidden></div>
 
@@ -1191,6 +1272,25 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   <dialog id="expense-picker" aria-labelledby="expense-picker-title"></dialog>
 
   <dialog id="line-items-dialog" aria-labelledby="line-items-title"></dialog>
+
+  <dialog id="withdrawal-dialog" aria-labelledby="withdrawal-title" aria-describedby="withdrawal-dates">
+    <form method="dialog">
+      <h2 id="withdrawal-title">Withdrawal editor</h2>
+      <p id="withdrawal-dates"></p>
+      <div class="prop withdrawal-amount-row">
+        <label for="withdrawal-amount">Withdrawal amount</label>
+        <span class="withdrawal-amount-field">$ <input type="number" id="withdrawal-amount" min="0" step="1" required>
+          <span class="money-step">
+            <button type="button" class="money-up" title="Increase by $50" aria-label="Increase withdrawal amount by $50">&#9650;</button>
+            <button type="button" class="money-down" title="Decrease by $50" aria-label="Decrease withdrawal amount by $50">&#9660;</button>
+          </span> /mo</span>
+      </div>
+      <div class="prop-actions">
+        <button autofocus>Close</button>
+        <button type="button" class="danger" id="delete-withdrawal">Delete</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="dates-dialog" aria-labelledby="dates-dialog-title">
     <form method="dialog">
@@ -1241,11 +1341,11 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   <dialog id="tax-info" aria-labelledby="tax-info-title">
     <form method="dialog">
       <h2 id="tax-info-title">How tax is calculated</h2>
-      <p>Each income source is taxed at its own flat rate. Every month, its gross amount is reduced by that percentage:</p>
+      <p>Regular income is taxed at the flat rate set for each source:</p>
       <p><code>after-tax = gross &times; (1 &minus; tax rate)</code></p>
       <ul>
         <li><strong>Regular income:</strong> the gross is the monthly amount including its yearly growth, so the tax grows with it.</li>
-        <li><strong>Investments:</strong> only the monthly withdrawal is taxed. Growth inside the balance and the remaining balance are not taxed.</li>
+        <li><strong>Scheduled investment withdrawals:</strong> the gross amount is deducted from the balance available at the start of the month. Only the after-tax amount counts as income, with tax based on the account type.</li>
         <li><strong>Expenses</strong> are never taxed.</li>
       </ul>
       <p>There are no brackets, deductions, or combining of sources. To approximate a progressive tax, enter your effective (average) rate.</p>
@@ -1279,9 +1379,9 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
         <div class="app-note">
           <h3>In this app</h3>
           <ul>
-            <li>The <em>capital gains tax</em> rate is applied only to growth above what you put in (initial amount plus contributions) to show the &ldquo;after tax&rdquo; value at the end date.</li>
-            <li>Growth is one steady yearly rate. Yearly tax on dividends and interest, short- vs long-term holding periods, and losses aren't modeled.</li>
-            <li>The payout income created from this account taxes <strong>each whole withdrawal</strong> at that rate; it doesn't exclude your basis, so it overstates tax on withdrawals.</li>
+            <li>Scheduled withdrawals and automatic payouts sell the oldest holdings first. Only the gains from each sale are taxed, using the configured short-term and long-term rates.</li>
+            <li>The ending &ldquo;after tax&rdquo; value estimates a sale of the remaining holdings using their cost basis and holding periods at the end date.</li>
+            <li>Taxes on dividends and interest, and deductions for losses, aren't modeled.</li>
           </ul>
         </div>
         <p class="sources">IRS sources:
@@ -1632,7 +1732,7 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   <script>
 'use strict';
 
-const APP_VERSION = 'v1.9';
+const APP_VERSION = 'v2.0';
 const LATEST_VERSION_URL = 'https://raw.githubusercontent.com/amortaza/nestegg/main/latest';
 const UPDATE_CHECK_MS = 60 * 60 * 1000;
 
@@ -1701,6 +1801,7 @@ const tooltip = $('tooltip');
 const tooltipDate = $('tooltip-date');
 const tooltipAge = $('tooltip-age');
 const dragLabel = $('drag-label');
+const withdrawalAmountCard = $('withdrawal-amount-card');
 const notice = $('notice');
 const tooltipTotal = $('tooltip-total');
 const tooltipExpenses = $('tooltip-expenses');
@@ -1723,6 +1824,7 @@ const saveInfo = $('save-info');
 const taxInfo = $('tax-info');
 const investmentInfo = $('investment-info');
 const confirmDialog = $('confirm-dialog');
+const withdrawalDialog = $('withdrawal-dialog');
 const inflationDialog = $('inflation-dialog');
 const birthYearDialog = $('birth-year-dialog');
 const updateDialog = $('update-dialog');
@@ -1730,7 +1832,6 @@ const expensePicker = $('expense-picker');
 const fontSettings = $('font-settings');
 const fontSizes = {};
 
-// Investment-pane nodes track a balance, not monthly cash flow.
 const KINDS = {
   investment: { bar: investmentsBar, label: 'Investment', colors: INVESTMENT_COLORS },
   income: { bar: sourcesBar, label: 'Income', colors: COLORS },
@@ -1775,7 +1876,6 @@ const canActivate = (s) => !/^(Expense|Income)/.test(s.name);
 const monthlyGrowthRatio = (pct) => Math.pow(1 + pct / 100, 1 / 12);
 
 // Each month the pot pays out (yearly % / 12) of its current balance, then the rest compounds at the yearly growth rate.
-// Investment-pane nodes never pay out.
 function investmentRates(s) {
   const withdraw = s.kind === 'investment' ? 0 : s.withdrawPct / 100 / 12;
   return { withdraw, ratio: (1 - withdraw) * monthlyGrowthRatio(s.growthPct) };
@@ -1783,6 +1883,7 @@ function investmentRates(s) {
 
 function grossAt(s, m) {
   if (m < s.start || m >= s.end) return 0;
+  if (s.stockPayout) return s.stockPayout.gross[m - s.start];
   // A mirrored contribution is a fixed amount, so it isn't inflated.
   if (s.kind === 'expense') return s.monthly * (s.mirrorOf ? 1 : inflationFactor(m));
   // Regular income steps up once a year, on each anniversary of its start month.
@@ -1793,54 +1894,166 @@ function grossAt(s, m) {
 
 const itemsTotal = (items) => items.reduce((sum, item) => (item.active ? sum + item.amount : sum), 0);
 const taxPctOf = (s) => (s.kind === 'expense' ? 0 : s.taxPct);
-const amountAt = (s, m) => grossAt(s, m) * (1 - taxPctOf(s) / 100);
+const amountAt = (s, m) => s.stockPayout ? (s.stockPayout.net[m - s.start] ?? 0) : grossAt(s, m) * (1 - taxPctOf(s) / 100);
 
 const contributionMultiplier = (s) => 1 + (INVESTMENT_TYPES[s.investmentType].match ? s.matchPct : 0) / 100;
 const cryptoSaleTax = (s, sale) => sale * (s.cryptoFunding.taxPct / 100);
 
-function cryptoProjection(s, end) {
-  const cryptoGrowth = monthlyGrowthRatio(s.cryptoFunding.growthPct);
-  const investmentGrowth = monthlyGrowthRatio(s.growthPct);
-  const multiplier = contributionMultiplier(s);
-  let investmentBalance = s.initial;
-  let cryptoBalance = s.cryptoFunding.initial;
+function cryptoProjection(source) {
+  const cryptoGrowth = monthlyGrowthRatio(source.cryptoFunding.growthPct);
+  const multiplier = contributionMultiplier(source);
+  const contributions = new Float64Array(source.end - source.start);
+  let cryptoBalance = source.cryptoFunding.initial;
   let withdrawn = 0;
   let taxes = 0;
-  for (let month = s.start; month < end; month++) {
-    const sale = Math.min(s.contribution, cryptoBalance);
-    const tax = cryptoSaleTax(s, sale);
+  for (let index = 0; index < contributions.length; index++) {
+    const sale = Math.min(source.contribution, cryptoBalance);
+    const tax = cryptoSaleTax(source, sale);
     withdrawn += sale;
     taxes += tax;
     cryptoBalance = (cryptoBalance - sale) * cryptoGrowth;
-    investmentBalance = investmentBalance * investmentGrowth + (sale - tax) * multiplier;
+    contributions[index] = (sale - tax) * multiplier;
   }
-  return { investmentBalance, cryptoBalance, withdrawn, taxes };
+  return { contributions, cryptoBalance, withdrawn, taxes };
 }
 
-function balanceAt(s, m) {
-  if (s.cryptoFunding) return cryptoProjection(s, m).investmentBalance;
-  const { ratio } = investmentRates(s);
-  const n = m - s.start;
-  const grown = s.initial * Math.pow(ratio, n);
-  if (s.kind !== 'investment') return grown;
-  // Contributions (plus any employer match) land at the end of each month, then compound.
-  const monthly = s.contribution * contributionMultiplier(s);
-  const g = ratio - 1;
-  return grown + (Math.abs(g) < 1e-12 ? monthly * n : (monthly * (Math.pow(ratio, n) - 1)) / g);
-}
-const remainingBalance = (s) => balanceAt(s, s.end);
+const investmentTaxRate = (source) => INVESTMENT_TYPES[source.investmentType].taxLabel ? source.taxPct : 0;
+const capitalGainsTax = (source, { shortTerm, longTerm }) => (shortTerm * source.shortTermTaxPct + longTerm * source.longTermTaxPct) / 100;
+const investmentProjections = new Map();
 
-function afterTaxBalance(s, crypto = s.cryptoFunding ? cryptoProjection(s, s.end) : null) {
-  const balance = crypto?.investmentBalance ?? remainingBalance(s);
-  const tax = INVESTMENT_TYPES[s.investmentType].taxLabel ? s.taxPct / 100 : 0;
-  if (s.investmentType !== 'stock') return balance * (1 - tax);
-  // Only growth is taxed; the money you put in comes back out tax-free.
-  const contributions = crypto ? crypto.withdrawn - crypto.taxes : s.contribution * (s.end - s.start);
-  const basis = s.initial + contributions;
-  return balance - Math.max(0, balance - basis) * tax;
+function sellInvestmentLots(lots, lotIndex, month, growth, limit) {
+  let gross = 0;
+  let longTerm = 0;
+  let shortTerm = 0;
+  let basisSold = 0;
+  let olderSold = 0;
+  while (gross < limit && lotIndex < lots.length) {
+    const lot = lots[lotIndex];
+    const age = month - lot.month;
+    const value = lot.basis * growth ** age;
+    if (value <= 0) {
+      lotIndex++;
+      continue;
+    }
+    const sale = Math.min(limit - gross, value);
+    const fullSale = sale === value;
+    const soldBasis = fullSale ? lot.basis : lot.basis * (sale / value);
+    lot.basis -= soldBasis;
+    basisSold += soldBasis;
+    gross += sale;
+    if (age >= 12) olderSold += sale;
+    if (sale > soldBasis) {
+      if (age > 12) longTerm += sale - soldBasis;
+      else shortTerm += sale - soldBasis;
+    }
+    if (!fullSale) break;
+    lotIndex++;
+  }
+  return { nextLot: lotIndex, gross, longTerm, shortTerm, basisSold, olderSold };
+}
+
+function projectInvestment(source) {
+  if (investmentProjections.has(source)) return investmentProjections.get(source);
+  const crypto = source.cryptoFunding ? cryptoProjection(source) : null;
+  const monthlyContribution = source.contribution * contributionMultiplier(source);
+  const growth = monthlyGrowthRatio(source.growthPct);
+  const isStock = source.investmentType === 'stock';
+  const taxRate = investmentTaxRate(source);
+  const periods = source.active ? source.withdrawals : [];
+  const lots = [{ month: source.start, basis: source.initial }];
+  const months = [];
+  let firstLot = 0;
+  let nextOlderLot = 0;
+  let balance = source.initial;
+  let basis = source.initial;
+  let olderBalance = 0;
+
+  for (let month = source.start; month <= source.end; month++) {
+    while (nextOlderLot < lots.length && lots[nextOlderLot].month <= month - 12) {
+      const lot = lots[nextOlderLot++];
+      olderBalance += lot.basis * growth ** (month - lot.month);
+    }
+    const opening = { balance, basis, olderBalance: Math.min(olderBalance, balance) };
+    months.push(opening);
+    if (month === source.end) break;
+
+    const period = periods.find(({ start, end, amount }) => amount > 0 && start <= month && month < end);
+    if (period) {
+      const limit = Math.min(period.amount, balance);
+      const sale = sellInvestmentLots(lots, firstLot, month, growth, limit);
+      const { gross } = sale;
+      const longTerm = isStock ? sale.longTerm : 0;
+      const shortTerm = isStock ? sale.shortTerm : 0;
+      const gains = longTerm + shortTerm;
+      const tax = isStock ? capitalGainsTax(source, sale) : gross * taxRate / 100;
+      const shortfall = Math.max(0, period.amount - gross);
+      opening.withdrawal = { gross, longTerm, shortTerm, fromBalance: Math.max(0, gross - gains), tax, net: gross - tax, shortfall };
+      firstLot = sale.nextLot;
+      basis = Math.max(0, basis - sale.basisSold);
+      olderBalance = Math.max(0, olderBalance - sale.olderSold);
+      balance = firstLot === lots.length ? 0 : Math.max(0, balance - gross);
+    }
+
+    const contribution = crypto ? crypto.contributions[month - source.start] : monthlyContribution;
+    balance = balance * growth + contribution;
+    olderBalance *= growth;
+    basis += contribution;
+    if (contribution > 0) lots.push({ month: month + 1, basis: contribution });
+  }
+
+  const projection = { months, crypto, remainingLots: lots.slice(firstLot) };
+  investmentProjections.set(source, projection);
+  return projection;
+}
+
+function investmentMonthAt(source, month) {
+  return projectInvestment(source).months[clamp(month, source.start, source.end) - source.start];
+}
+
+function balanceAt(source, month) {
+  if (source.kind === 'investment') return investmentMonthAt(source, month).balance;
+  if (source.stockPayout) return source.stockPayout.balances[clamp(month, source.start, source.end) - source.start];
+  return source.initial * investmentRates(source).ratio ** (month - source.start);
+}
+const remainingBalance = (source) => balanceAt(source, source.end);
+
+function afterTaxBalance(source) {
+  const { balance } = investmentMonthAt(source, source.end);
+  if (source.investmentType !== 'stock') return balance * (1 - investmentTaxRate(source) / 100);
+  const growth = monthlyGrowthRatio(source.growthPct);
+  const gains = { shortTerm: 0, longTerm: 0 };
+  for (const lot of projectInvestment(source).remainingLots) {
+    const age = source.end - lot.month;
+    gains[age > 12 ? 'longTerm' : 'shortTerm'] += Math.max(0, lot.basis * (growth ** age - 1));
+  }
+  return balance - capitalGainsTax(source, gains);
+}
+
+function projectStockPayout(source, payoutEnd) {
+  const duration = payoutEnd - source.end;
+  const growth = monthlyGrowthRatio(source.growthPct);
+  const withdraw = source.payoutPct / 100 / 12;
+  const lots = projectInvestment(source).remainingLots.map((lot) => ({ ...lot }));
+  const balances = new Float64Array(duration + 1);
+  const gross = new Float64Array(duration);
+  const net = new Float64Array(duration);
+  let firstLot = 0;
+  let total = 0;
+  balances[0] = remainingBalance(source);
+  for (let index = 0; index < duration; index++) {
+    const balance = balances[index];
+    const sale = sellInvestmentLots(lots, firstLot, source.end + index, growth, balance * withdraw);
+    firstLot = sale.nextLot;
+    gross[index] = sale.gross;
+    net[index] = sale.gross - capitalGainsTax(source, sale);
+    total += net[index];
+    balances[index + 1] = firstLot === lots.length ? 0 : Math.max(0, balance - sale.gross) * growth;
+  }
+  return { balances, gross, net, total };
 }
 
 function sourceTotal(s) {
+  if (s.stockPayout) return s.stockPayout.total;
   if (!s.investment) {
     let total = 0;
     for (let m = s.start; m < s.end; m++) total += amountAt(s, m);
@@ -1859,6 +2072,25 @@ function monthlyTotal(m, kind, amount = amountAt) {
   return sum;
 }
 
+const withdrawalIncomeByMonth = new Map();
+
+function withdrawalIncomeAt(month) {
+  if (withdrawalIncomeByMonth.has(month)) return withdrawalIncomeByMonth.get(month);
+  const withdrawals = [];
+  for (const source of state.sources) {
+    if (source.kind !== 'investment' || !source.active || month < source.start || month >= source.end) continue;
+    const withdrawal = investmentMonthAt(source, month).withdrawal;
+    if (withdrawal?.gross > 0) withdrawals.push({ name: `${source.name || '(unnamed)'} withdrawal`, gross: withdrawal.gross, net: withdrawal.net });
+  }
+  withdrawalIncomeByMonth.set(month, withdrawals);
+  return withdrawals;
+}
+
+function monthlyIncome(month, beforeTax = false) {
+  const sourceIncome = monthlyTotal(month, 'income', beforeTax ? grossAt : amountAt);
+  return withdrawalIncomeAt(month).reduce((total, withdrawal) => total + (beforeTax ? withdrawal.gross : withdrawal.net), sourceIncome);
+}
+
 function investmentTotal(month) {
   return monthlyTotal(month, 'investment', (source, at) => (
     at >= source.start && at < source.end ? balanceAt(source, at + 1) : 0
@@ -1872,7 +2104,7 @@ function computePiggyBank() {
   let saved = 0;
   let firstUnfunded = null;
   for (let m = rangeStart(); m < rangeEnd(); m++) {
-    const net = monthlyTotal(m, 'income') - monthlyTotal(m, 'expense');
+    const net = monthlyIncome(m) - monthlyTotal(m, 'expense');
     if (net >= 0) {
       saved += net;
     } else if (saved >= -net) {
@@ -2033,6 +2265,11 @@ function applySavedState(saved) {
         name,
         monthly: items.length ? itemsTotal(items) : Math.max(0, s.monthly),
         ...(kind === 'expense' ? { expensePeriod: s.expensePeriod === 'yr' ? 'yr' : 'mo' } : {}),
+        ...(kind === 'investment' ? {
+          withdrawals: savedWithdrawals(s.withdrawals, shift),
+          shortTermTaxPct: Number.isFinite(s.shortTermTaxPct) ? clamp(s.shortTermTaxPct, 0, 100) : taxPct,
+          longTermTaxPct: Number.isFinite(s.longTermTaxPct) ? clamp(s.longTermTaxPct, 0, 100) : taxPct,
+        } : {}),
         items,
         start: s.start,
         end: s.end,
@@ -2422,7 +2659,7 @@ function drawSummary() {
   const investments = [];
   const showInvestments = renderInvestments.checked;
   for (let m = first; m < last; m++) {
-    income.push(monthlyTotal(m, 'income'));
+    income.push(monthlyIncome(m));
     expenses.push(monthlyTotal(m, 'expense'));
     if (showInvestments) investments.push(investmentTotal(m));
   }
@@ -2534,6 +2771,7 @@ function newSource(kind, start, end, fields = {}) {
     matchPct: 0,
     payoutPct: DEFAULT_PAYOUT_PCT,
     cryptoFunding: null,
+    ...(kind === 'investment' ? { withdrawals: [], shortTermTaxPct: 0, longTermTaxPct: 0 } : {}),
     ...fields,
   };
   state.sources.push(s);
@@ -2596,7 +2834,10 @@ function syncMirrors() {
     const el = sourceEls.get(id);
     el.nameLabel.textContent = m.name || '(unnamed)';
     el.amountLabel.textContent = withCommas(m.kind === 'expense' ? m.monthly : m.initial);
-    if (m.kind === 'income') el.noteLabel.textContent = `Payout \u00b7 ${m.growthPct}% growth/yr \u00b7 ${m.taxPct}% tax`;
+    if (m.kind === 'income') {
+      const taxNote = m.stockPayout ? 'Tax on gains' : `${m.taxPct}% tax`;
+      el.noteLabel.textContent = `Payout \u00b7 ${m.growthPct}% growth/yr \u00b7 ${taxNote}`;
+    }
   };
   const maxYear = maxAgeYear();
   const payoutEnd = Math.min(maxYear === null ? rangeEnd() : yearEnd(maxYear), rangeEnd());
@@ -2613,7 +2854,8 @@ function syncMirrors() {
       initial: remainingBalance(inv),
       withdrawPct: inv.payoutPct,
       growthPct: inv.growthPct,
-      taxPct: INVESTMENT_TYPES[inv.investmentType].taxLabel ? inv.taxPct : 0,
+      taxPct: investmentTaxRate(inv),
+      stockPayout: inv.investmentType === 'stock' ? projectStockPayout(inv, payoutEnd) : null,
     });
   }
   for (const [id, m] of mirrors) {
@@ -2686,7 +2928,7 @@ function createSourceEl(s) {
       ${CRYPTO_SETTINGS}
       ${type.match ? '<div class="row"><input type="number" class="match-pct" min="0" max="200" step="1" title="Employer match, % of your contribution">% match</div>' : ''}` : ''}
        <div class="row growth-row"><input type="number" class="growth" min="-100" max="100" step="0.1" title="Yearly growth %">% growth/yr</div>
-       ${isInvestment && type.taxLabel ? `<div class="row tax-row"><input type="number" class="tax-pct" min="0" max="100" step="0.1" title="${type.taxLabel}">% ${type.taxLabel.toLowerCase()}</div>` : ''}`
+      ${isInvestment ? investmentTaxRows(s) : ''}`
     : `<div class="row amount-row">$${amountField(s)}${s.kind === 'expense' ? `${EXPENSE_PERIOD_SELECT} ${lineItemsButton(s)}` : '/mo'}</div>
        ${itemLabels ? '<div class="items-list"></div>' : ''}
        ${s.kind === 'income' ? '<div class="row growth-row"><input type="number" class="income-growth" min="-100" max="100" step="0.1" title="Yearly growth %">% growth/yr</div>' : ''}`;
@@ -2703,6 +2945,7 @@ function createSourceEl(s) {
       </div>
       ${amountRows}
       ${s.kind === 'income' ? `<div class="row tax-row"><input type="number" class="tax-pct" min="0" max="100" step="0.1" title="Tax rate">% tax ${TAX_INFO_BUTTON}</div>` : ''}
+      ${isInvestment ? '<button type="button" class="add-withdrawal">Add Withdrawal</button>' : ''}
     </div>
     <div class="tail">
       <div class="resize-grip" title="Drag to resize"></div>
@@ -2711,7 +2954,8 @@ function createSourceEl(s) {
       ${s.investment ? '<div class="remaining"></div>' : ''}
       ${isInvestment ? `<div class="after-tax"></div>${CRYPTO_SUMMARY}` : ''}
       <div class="date end"></div>
-    </div>`;
+    </div>
+    ${isInvestment ? '<div class="withdrawal-track"></div>' : ''}`;
 
   const q = (sel) => root.querySelector(sel);
   if (itemLabels) {
@@ -2764,10 +3008,32 @@ function createSourceEl(s) {
   }
   let updateCrypto;
   if (isInvestment) {
+    const track = q('.withdrawal-track');
+    for (const period of s.withdrawals) appendWithdrawalPeriod(track, s, period);
+    q('.add-withdrawal').addEventListener('click', (event) => {
+      const gap = availableWithdrawalRanges(s).reduce((largest, range) => (
+        !largest || range.end - range.start > largest.end - largest.start ? range : largest
+      ), null);
+      if (!gap) {
+        showNotice(event.currentTarget, 'There are no open months in this investment.');
+        return;
+      }
+      const inset = Math.floor((gap.end - gap.start) / 3);
+      const period = { start: gap.start + inset, end: gap.end - inset, amount: 0 };
+      s.withdrawals.push(period);
+      appendWithdrawalPeriod(track, s, period);
+      const duration = period.end - period.start;
+      if (monthToX(period.end) - monthToX(period.start) < 36) {
+        const viewSpan = Math.max(MIN_SPAN, duration * barWidth() / 48);
+        setView((period.start + period.end - viewSpan) / 2, viewSpan);
+      } else {
+        render();
+      }
+    });
     updateCrypto = bindCryptoControls(q, s);
     bindMoneyInput(q('.contribution'), 100, () => s.contribution, (v) => { s.contribution = v; });
     if (type.match) bindMatchInput(q('.match-pct'), s);
-    if (type.taxLabel) bindTaxInput(q('.tax-pct'), s);
+    bindInvestmentTaxInputs(root, s);
   }
   if (s.kind === 'income') {
     bindTaxInput(q('.tax-pct'), s);
@@ -2787,6 +3053,7 @@ function createSourceEl(s) {
     cryptoRemaining: q('.crypto-remaining'),
     cryptoWithdrawn: q('.crypto-withdrawn'),
     cryptoTaxes: q('.crypto-taxes'),
+    withdrawalTrack: q('.withdrawal-track'),
     updateCrypto,
     activeBox: q('.active'),
   };
@@ -2798,6 +3065,141 @@ function createSourceEl(s) {
   KINDS[s.kind].bar.appendChild(root);
   fitNameInput(q('.name'));
   return refs;
+}
+
+function savedWithdrawals(withdrawals, shift) {
+  if (!Array.isArray(withdrawals)) return [];
+  return withdrawals.filter((period) => Number.isInteger(period?.start) && Number.isInteger(period?.end))
+    .map(({ start, end, amount }) => ({
+      start: start + shift,
+      end: end + shift,
+      amount: Number.isSafeInteger(amount) && amount >= 0 ? amount : 0,
+    }))
+    .filter(({ start, end }) => start >= 0 && start < end && end <= MAX_MONTH);
+}
+
+function availableWithdrawalRanges(source, excluded = null) {
+  const ranges = [];
+  let start = source.start;
+  const occupied = source.withdrawals.filter((period) => period !== excluded && period.end > source.start && period.start < source.end);
+  occupied.sort((first, second) => first.start - second.start);
+  for (const period of occupied) {
+    if (period.start > start) ranges.push({ start, end: period.start });
+    start = Math.max(start, period.end);
+  }
+  if (start < source.end) ranges.push({ start, end: source.end });
+  return ranges;
+}
+
+function appendWithdrawalPeriod(track, source, period) {
+  const segment = document.createElement('div');
+  segment.className = 'withdrawal-period';
+  segment.addEventListener('pointermove', (event) => {
+    if (!dragging) showWithdrawalLabel(event, event.target, source, period);
+  });
+  const openEditor = () => openWithdrawalEditor(source, period, segment);
+  const band = document.createElement('button');
+  band.type = 'button';
+  band.className = 'withdrawal-band';
+  band.setAttribute('aria-haspopup', 'dialog');
+  band.addEventListener('click', openEditor);
+  segment.append(band);
+  for (const edge of ['start', 'end']) {
+    const handle = document.createElement('button');
+    handle.type = 'button';
+    handle.className = `withdrawal-marker withdrawal-${edge}`;
+    handle.setAttribute('aria-haspopup', 'dialog');
+    enableEdgeDrag(handle, period, edge, {
+      bounds: () => availableWithdrawalRanges(source, period).find((range) => (
+        range.start <= Math.max(source.start, period.start) && range.end >= Math.min(source.end, period.end)
+      )) ?? source,
+      getOrigin: () => clamp(period[edge], source.start, source.end),
+      showLabel: (event) => showWithdrawalLabel(event, handle, source, period),
+      keyboard: true,
+      onClick: openEditor,
+    });
+    segment.append(handle);
+  }
+  track.append(segment);
+}
+
+function openWithdrawalEditor(source, period, segment) {
+  const dates = rangeLabel(period);
+  $('withdrawal-dates').textContent = `${source.name || '(unnamed)'}: ${dates}`;
+  const amountInput = $('withdrawal-amount');
+  amountInput.value = period.amount;
+  const setAmount = (amount) => {
+    if (!Number.isSafeInteger(amount) || amount < 0 || period.amount === amount) return;
+    period.amount = amount;
+    render();
+  };
+  const nudgeAmount = (delta) => {
+    setAmount(clamp(period.amount + delta, 0, Number.MAX_SAFE_INTEGER));
+    amountInput.value = period.amount;
+  };
+  amountInput.oninput = () => setAmount(amountInput.valueAsNumber);
+  amountInput.onblur = () => { amountInput.value = period.amount; };
+  amountInput.onkeydown = (event) => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    nudgeAmount(event.key === 'ArrowUp' ? 50 : -50);
+  };
+  amountInput.parentElement.querySelector('.money-up').onclick = () => nudgeAmount(50);
+  amountInput.parentElement.querySelector('.money-down').onclick = () => nudgeAmount(-50);
+  $('delete-withdrawal').onclick = async () => {
+    if (!(await confirmDelete('Delete withdrawal', `Delete the withdrawal for ${dates}? This cannot be undone.`, '#e05252'))) return;
+    source.withdrawals.splice(source.withdrawals.indexOf(period), 1);
+    withdrawalDialog.close();
+    segment.remove();
+    render();
+    sourceEls.get(source.id).root.querySelector('.add-withdrawal').focus({ preventScroll: true });
+  };
+  hideDragLabels();
+  withdrawalDialog.showModal();
+}
+
+function renderWithdrawalShortfalls(band, source, start, end) {
+  const markers = [];
+  let count = 0;
+  let runStart = null;
+  for (let month = start; month <= end; month++) {
+    const withdrawal = month < end && investmentMonthAt(source, month).withdrawal;
+    if (withdrawal && withdrawal.shortfall >= 0.005) {
+      if (runStart === null) runStart = month;
+      count++;
+    } else if (runStart !== null) {
+      const marker = document.createElement('span');
+      marker.className = 'withdrawal-shortfall';
+      marker.setAttribute('aria-hidden', 'true');
+      marker.style.left = `${((runStart - start) / (end - start)) * 100}%`;
+      marker.style.width = `${((month - runStart) / (end - start)) * 100}%`;
+      markers.push(marker);
+      runStart = null;
+    }
+  }
+  band.replaceChildren(...markers);
+  return count;
+}
+
+function positionWithdrawals(track, source, left, width) {
+  track.style.left = `${left}px`;
+  track.style.width = `${width}px`;
+  const duration = source.end - source.start;
+  for (const [index, period] of source.withdrawals.entries()) {
+    const segment = track.children[index];
+    const start = Math.max(source.start, period.start);
+    const end = Math.min(source.end, period.end);
+    segment.hidden = end <= start;
+    if (segment.hidden) continue;
+    segment.style.left = `${((start - source.start) / duration) * 100}%`;
+    segment.style.width = `${((end - start) / duration) * 100}%`;
+    const [band, startHandle, endHandle] = segment.children;
+    const shortfallMonths = renderWithdrawalShortfalls(band, source, start, end);
+    const warning = shortfallMonths ? `; ${shortfallMonths} underfunded ${shortfallMonths === 1 ? 'month' : 'months'}` : '';
+    band.setAttribute('aria-label', `Edit withdrawal: ${rangeLabel({ start, end })}${warning}`);
+    startHandle.setAttribute('aria-label', `Withdrawal start: ${monthLabel(start)}`);
+    endHandle.setAttribute('aria-label', `Withdrawal through: ${monthLabel(end - 1)}`);
+  }
 }
 
 const measureCtx = document.createElement('canvas').getContext('2d');
@@ -2924,9 +3326,27 @@ function bindMatchInput(input, s) {
   input.addEventListener('input', () => { s.matchPct = clamp(Number(input.value) || 0, 0, 200); render(); });
 }
 
-function bindTaxInput(input, s) {
-  input.value = s.taxPct;
-  input.addEventListener('input', () => { s.taxPct = clamp(Number(input.value) || 0, 0, 100); render(); });
+function investmentTaxRows(source, dialog = false) {
+  const { taxLabel } = INVESTMENT_TYPES[source.investmentType];
+  const fields = source.investmentType === 'stock'
+    ? [['shortTermTaxPct', 'Short-term capital gains tax'], ['longTermTaxPct', 'Long-term capital gains tax']]
+    : taxLabel ? [['taxPct', taxLabel]] : [];
+  return fields.map(([property, label]) => {
+    const input = `<input type="number" class="tax-pct" data-investment-tax="${property}" min="0" max="100" step="0.1" aria-label="${label}">`;
+    return dialog ? `<label class="prop invest-row">${label} <span>${input}%</span></label>`
+      : `<div class="row tax-row">${input}% ${label.toLowerCase()}</div>`;
+  }).join('');
+}
+
+function bindInvestmentTaxInputs(container, source) {
+  for (const input of container.querySelectorAll('[data-investment-tax]')) {
+    bindTaxInput(input, source, input.dataset.investmentTax);
+  }
+}
+
+function bindTaxInput(input, source, property = 'taxPct') {
+  input.value = source[property];
+  input.addEventListener('input', () => { source[property] = clamp(Number(input.value) || 0, 0, 100); render(); });
 }
 
 // [upper bound, step] pairs: the ▲/▼ step grows with the amount; $100,000 at or above the last bound.
@@ -3073,25 +3493,49 @@ function moveStartToNextYear(s, anchor) {
   render();
 }
 
-function enableEdgeDrag(handle, s, edge) {
+function enableEdgeDrag(handle, dates, edge, {
+  bounds = () => ({ start: rangeStart(), end: rangeEnd() }),
+  getOrigin = () => dates[edge],
+  showLabel = (event) => showDragLabel(event, edge === 'start' ? dates.start : dates.end - 1, dates),
+  keyboard = false,
+  onClick = null,
+} = {}) {
+  let suppressClick = false;
+  if (onClick) handle.addEventListener('click', (event) => {
+    if (event.detail === 0 || !suppressClick) onClick();
+  });
+  const move = (month) => {
+    const limits = bounds();
+    if (edge === 'start') dates.start = clamp(month, limits.start, dates.end - 1);
+    else dates.end = clamp(month, dates.start + 1, limits.end);
+    render();
+  };
+  if (keyboard) handle.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    move(getOrigin() + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
   handle.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.target.closest('input, button, label, select')) return;
+    if (e.button !== 0 || (e.target !== handle && e.target.closest('input, button, label, select'))) return;
     e.preventDefault();
+    if (keyboard) handle.focus();
     handle.setPointerCapture(e.pointerId);
     dragging = true;
     const originX = e.clientX;
-    const originMonth = s[edge];
+    const originY = e.clientY;
+    const originMonth = getOrigin();
+    suppressClick = false;
 
     const onMove = (ev) => {
+      if (onClick && !suppressClick && Math.hypot(ev.clientX - originX, ev.clientY - originY) < 4) return;
+      suppressClick = true;
       const m = Math.round(originMonth + ((ev.clientX - originX) / barWidth()) * span());
-      if (edge === 'start') s.start = clamp(m, rangeStart(), s.end - 1);
-      else s.end = clamp(m, s.start + 1, rangeEnd());
-      render();
-      showDragLabel(ev, edge === 'start' ? s.start : s.end - 1, s);
+      move(m);
+      showLabel(ev);
     };
     const onUp = () => {
       dragging = false;
-      dragLabel.hidden = true;
+      hideDragLabels();
       render();
       handle.removeEventListener('pointermove', onMove);
       handle.removeEventListener('pointerup', onUp);
@@ -3186,6 +3630,7 @@ function positionSource({ s, tailW, x0, x1 }, top) {
   el.root.classList.toggle('inactive', !s.active);
   el.head.style.left = '0px';
   el.tail.style.left = `${width - tailW}px`;
+  if (el.withdrawalTrack) positionWithdrawals(el.withdrawalTrack, s, monthToX(s.start) - x0, monthToX(s.end) - monthToX(s.start));
 }
 
 function updateSourceLabels(s) {
@@ -3193,7 +3638,7 @@ function updateSourceLabels(s) {
   el.head.style.minWidth = `${s.headW}px`;
   el.tail.style.minWidth = `${s.tailW}px`;
   el.updateCrypto?.();
-  const crypto = s.cryptoFunding ? cryptoProjection(s, s.end) : null;
+  const crypto = s.cryptoFunding ? projectInvestment(s).crypto : null;
   if (el.cryptoSummary) {
     el.root.classList.toggle('crypto-funded', Boolean(crypto));
     el.cryptoSummary.hidden = !crypto;
@@ -3214,10 +3659,10 @@ function updateSourceLabels(s) {
   el.startLabel.title = `Starts ${monthLabel(s.start)}${s.mirrorOf ? '' : ' \u2014 click to change dates'}`;
   showDateWithAge(el.endLabel, 'to ', s.end - 1);
   el.totalLabel.textContent = s.kind === 'investment'
-    ? `${money(crypto?.investmentBalance ?? remainingBalance(s))} balance`
+    ? `${money(remainingBalance(s))} balance`
     : money(sourceTotal(s)) + (s.kind === 'income' ? ' withdrawn' : '');
   if (el.remainingLabel) el.remainingLabel.textContent = `Remaining ${money(remainingBalance(s))}`;
-  if (el.afterTaxLabel) el.afterTaxLabel.textContent = `${money(afterTaxBalance(s, crypto))} after tax`;
+  if (el.afterTaxLabel) el.afterTaxLabel.textContent = `${money(afterTaxBalance(s))} after tax`;
 }
 
 // ---------- Context menu ----------
@@ -3418,7 +3863,7 @@ function renderSourceForm(s) {
       </div>` : ''}
       ${isInvestment && type.match ? '<label class="prop invest-row">Employer match <span><input type="number" class="match-pct" min="0" max="200" step="1">%</span></label>' : ''}
       <label class="prop invest-row">Growth / yr <span><input type="number" class="growth" min="-100" max="100" step="0.1">%</span></label>
-      ${isInvestment && type.taxLabel ? `<label class="prop invest-row">${type.taxLabel} <span><input type="number" class="tax-pct" min="0" max="100" step="0.1">%</span></label>` : ''}`
+      ${isInvestment ? investmentTaxRows(s, true) : ''}`
     : '';
   const monthlyRow = isExpense
     ? '<div class="prop monthly-row"><span>Amount</span><span class="monthly-field expense-amount-field"></span></div>'
@@ -3480,7 +3925,7 @@ function renderSourceForm(s) {
     const updateCrypto = bindCryptoControls(q, s);
     bindMoneyInput(q('.contribution'), 100, () => s.contribution, (v) => { s.contribution = v; updateCrypto(); });
     if (type.match) bindMatchInput(q('.match-pct'), s);
-    if (type.taxLabel) bindTaxInput(q('.tax-pct'), s);
+    bindInvestmentTaxInputs(sourceDialog, s);
   }
 
   const investmentBox = q('.investment');
@@ -3652,11 +4097,13 @@ function showTooltip(e) {
     tooltip.hidden = true;
     return;
   }
-  const slices = allSources()
-    .filter((s) => s.kind === 'income' && s.active)
-    .map((s, i) => ({ name: s.name, color: pieColor(i), value: amountAt(s, m) }))
+  const slices = [
+    ...allSources().filter((source) => source.kind === 'income' && source.active)
+      .map((source) => ({ name: source.name, value: amountAt(source, m) })),
+    ...withdrawalIncomeAt(m).map(({ name, net }) => ({ name, value: net })),
+  ].map((slice, index) => ({ ...slice, color: pieColor(index) }))
     .filter((slice) => slice.value > 0);
-  const total = slices.reduce((sum, slice) => sum + slice.value, 0);
+  const total = monthlyIncome(m);
   const expenses = monthlyTotal(m, 'expense');
   const net = total - expenses;
 
@@ -3673,8 +4120,8 @@ function showTooltip(e) {
   let yearlyIncome = 0;
   let yearlyGross = 0;
   for (let i = yearStart; i < yearStart + 12; i++) {
-    yearlyIncome += monthlyTotal(i, 'income');
-    yearlyGross += monthlyTotal(i, 'income', grossAt);
+    yearlyIncome += monthlyIncome(i);
+    yearlyGross += monthlyIncome(i, true);
   }
   tooltipYearTitle.textContent = `${BASE_YEAR + yearStart / 12} totals`;
   tooltipYearIncome.textContent = money(yearlyGross);
@@ -3689,7 +4136,67 @@ function showTooltip(e) {
   placeAtMouse(tooltip, e);
 }
 
+function hideDragLabels() {
+  dragLabel.hidden = true;
+  withdrawalAmountCard.hidden = true;
+}
+
+const withdrawalMoney = (amount) => {
+  const nearestDollar = Math.round(amount);
+  return money(Math.abs(amount - nearestDollar) < 1e-8 ? nearestDollar : Math.floor(amount));
+};
+
+function showWithdrawalLabel(event, handle, source, period) {
+  const month = clamp(
+    Math.floor(xToMonth(localX(event, investmentsBar))),
+    Math.max(source.start, period.start),
+    Math.min(source.end, period.end) - 1,
+  );
+  const { gross = 0, longTerm = 0, shortTerm = 0, fromBalance = 0, tax = 0, net = 0, shortfall = 0 } = investmentMonthAt(source, month).withdrawal ?? {};
+  const isStock = source.investmentType === 'stock';
+  const balanceTaxRate = isStock ? 0 : investmentTaxRate(source);
+  const warning = shortfall >= 0.005 ? `Available: ${withdrawalMoney(gross)}\nShortfall: ${withdrawalMoney(shortfall)}` : '';
+  const breakdownLines = [];
+  if (longTerm >= 0.005) breakdownLines.push(`${withdrawalMoney(longTerm)} (long-term @ ${source.longTermTaxPct}% tax)`);
+  if (shortTerm >= 0.005) breakdownLines.push(`${withdrawalMoney(shortTerm)} (short-term @ ${source.shortTermTaxPct}% tax)`);
+  if (fromBalance >= 0.005 || gross < 0.005) breakdownLines.push(`${withdrawalMoney(fromBalance)} (balance @ ${balanceTaxRate}% tax)`);
+  const afterTax = document.createElement('div');
+  afterTax.className = 'withdrawal-after-tax';
+  afterTax.textContent = `After tax: ${withdrawalMoney(net)} /mo`;
+  const requestedAmount = document.createElement('div');
+  requestedAmount.className = 'withdrawal-requested-amount';
+  requestedAmount.textContent = `${withdrawalMoney(period.amount)} /mo`;
+  const breakdown = document.createElement('div');
+  breakdown.className = 'withdrawal-breakdown';
+  breakdown.textContent = breakdownLines.join('\n');
+  const taxTotal = document.createElement('div');
+  taxTotal.className = 'withdrawal-tax-total';
+  const taxLabel = isStock ? 'Estimated total tax' : `Estimated total tax (${balanceTaxRate}%)`;
+  taxTotal.textContent = `${taxLabel}: ${withdrawalMoney(tax)}`;
+  dragLabel.textContent = handle.getAttribute('aria-label');
+  withdrawalAmountCard.replaceChildren(`Withdrawal amount (${monthLabel(month)})`, afterTax, requestedAmount, warning, breakdown, taxTotal);
+  if (isStock && gross >= 0.005) {
+    const note = document.createElement('small');
+    note.className = 'withdrawal-order-note';
+    note.textContent = 'Oldest holding first';
+    withdrawalAmountCard.append(note);
+  }
+  dragLabel.hidden = false;
+  withdrawalAmountCard.hidden = false;
+  placeAtMouse(dragLabel, event, 'right');
+  placeAtMouse(withdrawalAmountCard, event, 'left');
+
+  const dateBounds = dragLabel.getBoundingClientRect();
+  const amountBounds = withdrawalAmountCard.getBoundingClientRect();
+  if (dateBounds.left < amountBounds.right + 4 && dateBounds.top < amountBounds.bottom + 4 && amountBounds.top < dateBounds.bottom + 4) {
+    const below = amountBounds.bottom + 4;
+    const above = amountBounds.top - dateBounds.height - 4;
+    dragLabel.style.top = `${below + dateBounds.height <= window.innerHeight ? below : Math.max(0, above)}px`;
+  }
+}
+
 function showDragLabel(e, m, s = null) {
+  withdrawalAmountCard.hidden = true;
   const age = ageAt(m);
   dragLabel.replaceChildren();
   if (state.birthYear === null) dragLabel.append(noBirthYearTag(), ' · ');
@@ -3698,19 +4205,31 @@ function showDragLabel(e, m, s = null) {
   // Head and tail sit outside the source's months, so clamp to its nearest month.
   if (s) {
     const at = clamp(m, s.start, s.end - 1);
-    dragLabel.append(s.kind === 'investment'
-      ? `\n${s.name || '(unnamed)'}: Balance ${money(balanceAt(s, at))}`
-      : `\n${s.name || '(unnamed)'}: Effective ${money(amountAt(s, at))} / month`);
+    const name = s.name || '(unnamed)';
+    if (s.kind === 'investment') {
+      const opening = investmentMonthAt(s, at);
+      const balance = Math.round(opening.balance);
+      const older = Math.round(opening.olderBalance);
+      const newerRow = document.createElement('span');
+      newerRow.className = 'investment-age-newer';
+      newerRow.textContent = `Short-term holdings: ${money(balance - older)}`;
+      const olderRow = document.createElement('span');
+      olderRow.className = 'investment-age-older';
+      olderRow.textContent = `Long-term holdings: ${money(older)}`;
+      dragLabel.append(`\n${name}: Balance ${money(balance)}\n`, newerRow, '\n', olderRow);
+    } else {
+      dragLabel.append(`\n${name}: Effective ${money(amountAt(s, at))} / month`);
+    }
   }
   dragLabel.hidden = false;
   placeAtMouse(dragLabel, e);
 }
 
-function placeAtMouse(el, e) {
+function placeAtMouse(el, e, side = 'auto') {
   const pad = 16;
   let left = e.clientX + pad;
   let top = e.clientY + pad;
-  if (left + el.offsetWidth > window.innerWidth) left = e.clientX - pad - el.offsetWidth;
+  if (side === 'left' || (side === 'auto' && left + el.offsetWidth > window.innerWidth)) left = e.clientX - pad - el.offsetWidth;
   if (top + el.offsetHeight > window.innerHeight) top = e.clientY - pad - el.offsetHeight;
   el.style.left = `${clamp(left, 0, Math.max(0, window.innerWidth - el.offsetWidth))}px`;
   el.style.top = `${clamp(top, 0, Math.max(0, window.innerHeight - el.offsetHeight))}px`;
@@ -3731,6 +4250,8 @@ function showNotice(anchor, text) {
 }
 
 function render() {
+  investmentProjections.clear();
+  withdrawalIncomeByMonth.clear();
   syncMirrors();
   piggyBank = computePiggyBank();
   $('unfunded-note').hidden = piggyBank.firstUnfunded === null;
@@ -3815,11 +4336,12 @@ summaryCanvas.addEventListener('pointerdown', (e) => {
 for (const bar of [timelineBar, investmentsBar, sourcesBar, expensesBar]) {
   bar.addEventListener('pointermove', (e) => {
     if (dragging) return;
+    if (e.target.closest('.withdrawal-period')) return;
     const el = e.target.closest('.source');
     const s = el ? allSources().find((src) => String(src.id) === el.dataset.id) : null;
     showDragLabel(e, Math.floor(xToMonth(localX(e, bar))), s);
   });
-  bar.addEventListener('pointerleave', () => { if (!dragging) dragLabel.hidden = true; });
+  bar.addEventListener('pointerleave', () => { if (!dragging) hideDragLabels(); });
 }
 
 barsEl.addEventListener('pointermove', (e) => {
@@ -3942,7 +4464,7 @@ $('import-file').addEventListener('change', (e) => {
   if (file) importProject(file);
 });
 document.addEventListener('keydown', (e) => {
-  const popup = [taxInfo, investmentInfo, confirmDialog, expensePicker, inflationDialog, updateDialog, lineItemsDialog, datesDialog, fontSettings].find((d) => d.open);
+  const popup = [taxInfo, investmentInfo, confirmDialog, expensePicker, inflationDialog, updateDialog, lineItemsDialog, withdrawalDialog, datesDialog, fontSettings].find((d) => d.open);
   if (e.key === 'Escape' && popup) {
     // Left to itself, the browser may close the dialog or drawer underneath instead of the popup.
     e.preventDefault();
