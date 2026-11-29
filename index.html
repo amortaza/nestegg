@@ -285,6 +285,18 @@ dialog:not(#font-settings) {
 #expenses-bar .bar-head { --color: #e05252; }
 
 #summary-bar { cursor: crosshair; }
+.summary-head { flex-wrap: nowrap; }
+.summary-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  font-size: calc(12px * var(--font-menus-scale, 1));
+  color: #c6a9ff;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.summary-toggle input { flex: none; margin: 0; accent-color: #c6a9ff; cursor: inherit; }
 #timeline-bar { cursor: grab; height: max(100px, calc(44px + 2 * var(--font-timeline, 12px))); }
 #investments-bar { cursor: grab; background: #22133a; }
 #sources-bar { cursor: grab; background: #0f2c1e; }
@@ -1064,6 +1076,7 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
 #tooltip-piggy { color: #f5c542; font-weight: 600; margin-bottom: 4px; }
 #tooltip-total { color: #5fd38d; }
 #tooltip-expenses { color: #f07c7c; }
+#tooltip-investments, .font-sample-investments { color: #a87ef5; }
 #tooltip-inflation { color: #8a93a6; margin-bottom: 8px; }
 #tooltip-year { margin-bottom: 8px; padding-top: 6px; border-top: 1px solid #3a4560; }
 #tooltip-year-title { color: #8a93a6; margin-bottom: 2px; }
@@ -1106,7 +1119,10 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   <main id="bars">
     <div id="pinned">
       <div id="summary-bar" class="bar">
-        <span class="bar-label">Monthly income &amp; expenses &mdash; hover for breakdown, drag to select a range for the next node</span>
+        <div class="bar-head summary-head">
+          <span class="bar-label">Income, expenses &amp; investments &mdash; hover for breakdown, drag to select a range for the next node</span>
+          <label class="summary-toggle"><input type="checkbox" id="render-investments" aria-controls="summary-canvas"> Render investments</label>
+        </div>
         <canvas id="summary-canvas"></canvas>
       </div>
       <div id="timeline-bar" class="bar">
@@ -1147,6 +1163,7 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
     <div id="tooltip-piggy"></div>
     <div id="tooltip-total"></div>
     <div id="tooltip-expenses"></div>
+    <div id="tooltip-investments"></div>
     <div id="tooltip-inflation"></div>
     <div id="tooltip-year">
       <div id="tooltip-year-title"></div>
@@ -1570,6 +1587,7 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
         <div class="font-sample-gold">Piggy bank $4,800</div>
         <div class="font-sample-income">Income $3,200 / month</div>
         <div class="font-sample-expense">Expenses $2,000 / month</div>
+        <div class="font-sample-investments">Investments $125,000</div>
         <div class="font-sample-muted">Inflation multiplier &times;1.030</div>
         <div class="font-sample-year">
           <div class="font-sample-muted">2030 totals</div>
@@ -1605,7 +1623,7 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   <script>
 'use strict';
 
-const APP_VERSION = 'v1.7';
+const APP_VERSION = 'v1.8';
 const LATEST_VERSION_URL = 'https://raw.githubusercontent.com/amortaza/nestegg/main/latest';
 const UPDATE_CHECK_MS = 60 * 60 * 1000;
 
@@ -1663,6 +1681,7 @@ const $ = (id) => document.getElementById(id);
 const barsEl = $('bars');
 const summaryBar = $('summary-bar');
 const summaryCanvas = $('summary-canvas');
+const renderInvestments = $('render-investments');
 const timelineBar = $('timeline-bar');
 const timelineCanvas = $('timeline-canvas');
 const sourcesBar = $('sources-bar');
@@ -1676,6 +1695,7 @@ const dragLabel = $('drag-label');
 const notice = $('notice');
 const tooltipTotal = $('tooltip-total');
 const tooltipExpenses = $('tooltip-expenses');
+const tooltipInvestments = $('tooltip-investments');
 const tooltipInflation = $('tooltip-inflation');
 const tooltipYearTitle = $('tooltip-year-title');
 const tooltipYearIncome = $('tooltip-year-income');
@@ -1701,7 +1721,7 @@ const expensePicker = $('expense-picker');
 const fontSettings = $('font-settings');
 const fontSizes = {};
 
-// Investment-pane nodes only track a balance; the summary chart counts just income and expense.
+// Investment-pane nodes track a balance, not monthly cash flow.
 const KINDS = {
   investment: { bar: investmentsBar, label: 'Investment', colors: INVESTMENT_COLORS },
   income: { bar: sourcesBar, label: 'Income', colors: COLORS },
@@ -1828,6 +1848,12 @@ function monthlyTotal(m, kind, amount = amountAt) {
   for (const s of state.sources) if (s.kind === kind && s.active) sum += amount(s, m);
   for (const s of mirrors.values()) if (s.kind === kind) sum += amount(s, m);
   return sum;
+}
+
+function investmentTotal(month) {
+  return monthlyTotal(month, 'investment', (source, at) => (
+    at >= source.start && at < source.end ? balanceAt(source, at + 1) : 0
+  ));
 }
 
 // Surpluses go in; a deficit is withdrawn only if the balance can cover all of it, so it never goes negative.
@@ -2318,6 +2344,8 @@ function drawTimeline() {
 const hatches = new Map();
 const SUMMARY_COLORS = { coveredHatch: '#2f6b4a', surplus: 'rgba(95,211,141,0.25)', piggy: 'rgba(245,197,66,0.55)', incomeLine: '#5fd38d', expenseLine: '#2f6b4a' };
 const SUMMARY_GRAYS = { coveredHatch: '#4a505c', surplus: 'rgba(138,147,166,0.15)', piggy: 'rgba(138,147,166,0.3)', incomeLine: '#6b7385', expenseLine: '#4a505c' };
+const INVESTMENT_LINE_COLOR = '#c6a9ff';
+const INVESTMENT_FILL_COLOR = '#3d2c61';
 // Months dragged out on the summary bar; the next new source takes them as its start/end.
 let selection = null;
 let selecting = false;
@@ -2376,43 +2404,56 @@ function drawSummary() {
     ctx.fillStyle = '#e6e9ef';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    const headerHeight = summaryBar.querySelector('.bar-label').offsetHeight;
-    ctx.fillText(rangeLabel(selection), Math.max(x0, 0) + 4, Math.max(22, headerHeight + 8, fontSizes.timeline + 8));
+    const header = summaryBar.querySelector('.summary-head');
+    ctx.fillText(rangeLabel(selection), Math.max(x0, 0) + 4, Math.max(header.offsetTop + header.offsetHeight + 5, fontSizes.timeline + 8));
   }
 
   const income = [];
   const expenses = [];
+  const investments = [];
+  const showInvestments = renderInvestments.checked;
   for (let m = first; m < last; m++) {
     income.push(monthlyTotal(m, 'income'));
     expenses.push(monthlyTotal(m, 'expense'));
+    if (showInvestments) investments.push(investmentTotal(m));
   }
   const max = Math.max(0, ...income, ...expenses);
-  if (!max) return;
+  const investmentMax = Math.max(0, ...investments);
+  if (!max && !investmentMax) return;
 
-  const scale = (h - 32) / max;
-  const yOf = (v) => h - v * scale;
-  const traceSteps = (values) => values.forEach((v, i) => {
-    ctx[i === 0 ? 'moveTo' : 'lineTo'](monthToX(first + i), yOf(v));
-    ctx.lineTo(monthToX(first + i + 1), yOf(v));
+  const scale = max ? (h - 32) / max : 0;
+  const yOf = (value, valueScale = scale) => h - value * valueScale;
+  const traceSteps = (values, valueScale) => values.forEach((value, index) => {
+    ctx[index === 0 ? 'moveTo' : 'lineTo'](monthToX(first + index), yOf(value, valueScale));
+    ctx.lineTo(monthToX(first + index + 1), yOf(value, valueScale));
   });
-  // Fills between two step series; separate bands never overlap, so their colors don't blend.
-  const fillBand = (top, bottom, fill) => {
+  const fillBand = (top, bottom, fill, valueScale) => {
     ctx.beginPath();
-    traceSteps(top);
+    traceSteps(top, valueScale);
     for (let i = bottom.length - 1; i >= 0; i--) {
-      ctx.lineTo(monthToX(first + i + 1), yOf(bottom[i]));
-      ctx.lineTo(monthToX(first + i), yOf(bottom[i]));
+      ctx.lineTo(monthToX(first + i + 1), yOf(bottom[i], valueScale));
+      ctx.lineTo(monthToX(first + i), yOf(bottom[i], valueScale));
     }
     ctx.closePath();
     ctx.fillStyle = fill;
     ctx.fill();
   };
-  const strokeSteps = (values, stroke) => {
+  const strokeSteps = (values, stroke, valueScale) => {
     ctx.beginPath();
-    traceSteps(values);
+    traceSteps(values, valueScale);
     ctx.strokeStyle = stroke;
     ctx.stroke();
   };
+  if (investmentMax) {
+    const investmentScale = (h - 32) / investmentMax;
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-over';
+    strokeSteps(investments, INVESTMENT_LINE_COLOR, investmentScale);
+    fillBand(investments, investments.map(() => 0), INVESTMENT_FILL_COLOR, investmentScale);
+    ctx.restore();
+  }
+  if (!max) return;
+
   const covered = income.map((v, i) => Math.min(v, expenses[i]));
   const drawLayers = (p) => {
     fillBand(covered, covered.map(() => 0), ctx.createPattern(hatchTile(p.coveredHatch), 'repeat'));
@@ -2429,7 +2470,7 @@ function drawSummary() {
     strokeSteps(income, p.incomeLine);
     strokeSteps(expenses, p.expenseLine);
   };
-  // Figures after the first unfunded month can't be relied on, so everything but the deficits is grayed there.
+  // Cash flow after the first unfunded month is grayed out, except for the deficits.
   const grayX = piggyBank.firstUnfunded === null ? w : clamp(monthToX(piggyBank.firstUnfunded + 1), 0, w);
   const clipped = (x0, x1, draw) => {
     if (x1 <= x0) return;
@@ -3617,6 +3658,7 @@ function showTooltip(e) {
   tooltipAge.classList.toggle('no-birth', state.birthYear === null);
   tooltipTotal.textContent = `Income ${money(total)} / month`;
   tooltipExpenses.textContent = `Expenses ${money(expenses)} / month`;
+  tooltipInvestments.textContent = `Investments ${money(investmentTotal(m))}`;
   tooltipInflation.textContent = `Inflation multiplier ×${inflationFactor(m).toFixed(3)}`;
   const yearStart = m - (m % 12);
   let yearlyIncome = 0;
@@ -3724,11 +3766,12 @@ for (const [kind, { bar }] of Object.entries(KINDS)) {
   });
 }
 
-summaryBar.addEventListener('pointermove', (e) => { if (!selecting) showTooltip(e); });
-summaryBar.addEventListener('pointerleave', () => { tooltip.hidden = true; });
+renderInvestments.addEventListener('change', drawSummary);
+summaryCanvas.addEventListener('pointermove', (e) => { if (!selecting) showTooltip(e); });
+summaryCanvas.addEventListener('pointerleave', () => { tooltip.hidden = true; });
 
 // A plain click clears the selection; it only starts once the pointer moves a few pixels.
-summaryBar.addEventListener('pointerdown', (e) => {
+summaryCanvas.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
   summaryBar.setPointerCapture(e.pointerId);
   const monthAt = (ev) => clamp(Math.floor(xToMonth(localX(ev, summaryBar))), rangeStart(), rangeEnd() - 1);
