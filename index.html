@@ -14,20 +14,23 @@ body {
   flex-direction: column;
   overflow: hidden;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: calc(16px * var(--font-menus-scale, 1));
   background: #0f1420;
   color: #e6e9ef;
 }
 
 header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   padding: 12px 20px;
 }
 
-.title { flex: none; display: flex; align-items: center; gap: 8px; margin-right: 16px; }
+.title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
 #project-name {
-  max-width: 320px;
+  max-width: min(320px, 100%);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -37,7 +40,7 @@ header {
   border-radius: 4px;
   color: #4e9af1;
   font: inherit;
-  font-size: 16px;
+  font-size: calc(16px * var(--font-menus-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -49,8 +52,8 @@ header {
   border: none;
   color: #f5c542;
   font: inherit;
-  font-size: 12px;
-  white-space: nowrap;
+  font-size: calc(12px * var(--font-menus-scale, 1));
+  text-align: left;
   cursor: pointer;
 }
 #save-note:hover { text-decoration: underline dotted; }
@@ -65,8 +68,7 @@ header {
   border-radius: 4px;
   color: #e6e9ef;
   font: inherit;
-  font-size: 11px;
-  white-space: nowrap;
+  font-size: calc(11px * var(--font-menus-scale, 1));
   cursor: pointer;
 }
 #save-note-ack:hover { background: #313d61; border-color: #4e5d84; }
@@ -83,7 +85,7 @@ header {
   border: 1px solid #e05252;
   border-radius: 6px;
   color: #f2c4c4;
-  font-size: 13px;
+  font-size: var(--font-menus, 13px);
 }
 #save-error[hidden] { display: none; }
 #save-error strong { color: #ff8a8a; }
@@ -95,11 +97,17 @@ header {
   border-radius: 4px;
   color: #f6d6d6;
   font: inherit;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-menus-scale, 1));
   cursor: pointer;
 }
 #save-error button:hover { background: #5a2626; }
 
+dialog:not(#font-settings) {
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
 #save-info, #tax-info, #investment-info, #inflation-dialog, #birth-year-dialog, #update-dialog {
   width: 400px;
   padding: 16px;
@@ -109,13 +117,13 @@ header {
   border-top-width: 4px;
   border-radius: 6px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-  font-size: 13px;
+  font-size: var(--font-menus, 13px);
   line-height: 1.5;
 }
 #save-info::backdrop, #tax-info::backdrop, #investment-info::backdrop, #inflation-dialog::backdrop, #birth-year-dialog::backdrop, #update-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 #save-info h2, #tax-info h2, #investment-info h2, #inflation-dialog h2, #birth-year-dialog h2, #update-dialog h2 {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: var(--font-menus, 13px);
   color: #f5c542;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -132,7 +140,7 @@ header {
 #investment-info h2:focus { outline: none; }
 #investment-info h3 {
   margin: 12px 0 4px;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-menus-scale, 1));
   color: #e6e9ef;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -148,10 +156,10 @@ header {
   border-radius: 3px;
 }
 #investment-info .app-note h3 { margin-top: 6px; color: #f5c542; }
-#investment-info .sources { font-size: 11px; color: #8a93a6; }
+#investment-info .sources { font-size: calc(11px * var(--font-menus-scale, 1)); color: #8a93a6; }
 #investment-info a { color: #7fb4f5; }
 #investment-info a:focus-visible, #investment-info button:focus-visible { outline: 2px solid #f5c542; outline-offset: 2px; }
-#investment-info .info-footer { margin-top: 12px; padding-top: 8px; border-top: 1px solid #3a4560; font-size: 11px; color: #8a93a6; }
+#investment-info .info-footer { margin-top: 12px; padding-top: 8px; border-top: 1px solid #3a4560; font-size: calc(11px * var(--font-menus-scale, 1)); color: #8a93a6; }
 #investment-info .info-footer p { margin: 0 0 6px; }
 #inflation-dialog p, #birth-year-dialog p { margin: 0 0 12px; }
 #inflation-dialog .prop, #birth-year-dialog .prop { margin-bottom: 12px; }
@@ -167,12 +175,12 @@ header {
 }
 .info-btn:hover { color: var(--color); }
 
-.controls { display: flex; gap: 6px; align-items: center; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
-.birth { font-size: 13px; color: #8a93a6; margin-right: 12px; }
-.birth input.tax { width: 56px; }
+.birth { font-size: var(--font-menus, 13px); color: #8a93a6; margin-right: 12px; }
+.birth input.tax { width: 4.31em; }
 .birth input {
-  width: 80px;
+  width: 6.15em;
   margin-left: 6px;
   background: #232c40;
   color: #e6e9ef;
@@ -188,7 +196,7 @@ header {
   border: 1px solid #3a4560;
   border-radius: 4px;
   padding: 4px 12px;
-  font-size: 14px;
+  font-size: calc(14px * var(--font-menus-scale, 1));
   cursor: pointer;
 }
 .controls button:hover { background: #2d3852; }
@@ -234,8 +242,12 @@ header {
   position: absolute;
   top: 6px;
   left: 8px;
+  right: 8px;
   z-index: 1;
-  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(11px * var(--font-menus-scale, 1));
   color: #8a93a6;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -246,14 +258,16 @@ header {
   position: absolute;
   top: 3px;
   left: 6px;
+  right: 6px;
   z-index: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   pointer-events: none;
 }
-.bar-head .bar-label { position: static; }
-#unfunded-note { margin-right: 16px; color: #e26d6d; font-size: 12px; }
+.bar-head .bar-label { position: static; flex: 1 1 140px; min-width: 0; }
+#unfunded-note { margin-right: 16px; color: #e26d6d; font-size: calc(12px * var(--font-menus-scale, 1)); }
 .bar-head button {
   padding: 2px 8px;
   background: #232c40;
@@ -261,7 +275,7 @@ header {
   border: 1px solid var(--color);
   border-radius: 4px;
   font: inherit;
-  font-size: 11px;
+  font-size: calc(11px * var(--font-menus-scale, 1));
   cursor: pointer;
   pointer-events: auto;
 }
@@ -271,7 +285,7 @@ header {
 #expenses-bar .bar-head { --color: #e05252; }
 
 #summary-bar { cursor: crosshair; }
-#timeline-bar { cursor: grab; height: 100px; }
+#timeline-bar { cursor: grab; height: max(100px, calc(44px + 2 * var(--font-timeline, 12px))); }
 #investments-bar { cursor: grab; background: #22133a; }
 #sources-bar { cursor: grab; background: #0f2c1e; }
 #expenses-bar { cursor: grab; background: #331010; }
@@ -291,7 +305,8 @@ header {
 /* Income sources */
 .source {
   position: absolute;
-  height: 110px;
+  display: grid;
+  min-height: 110px;
   border-radius: 4px;
   /* Tints the node's footprint so the untinted panel reads as the drag-to-pan area. */
   background: color-mix(in srgb, var(--color) 10%, transparent);
@@ -309,9 +324,8 @@ header {
 .source.inactive { opacity: 0.4; }
 
 .head, .tail {
-  position: absolute;
-  top: 0;
-  height: 100%;
+  position: relative;
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -320,7 +334,7 @@ header {
   background: #232c40;
   border: 1px solid var(--color);
   border-radius: 4px;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-node-details-scale, 1));
   white-space: nowrap;
   cursor: ew-resize;
 }
@@ -354,6 +368,16 @@ header {
 
 .row { display: flex; align-items: center; gap: 4px; }
 .row .date { flex: none; }
+.expense-period {
+  padding: 0 2px;
+  background: #232c40;
+  border: 1px solid #556079;
+  border-radius: 4px;
+  color: inherit;
+  color-scheme: dark;
+  font: inherit;
+  cursor: pointer;
+}
 
 .resize-grip {
   position: absolute;
@@ -374,12 +398,17 @@ header {
   padding: 0;
 }
 .head input.name { flex: 1; min-width: 0; font-weight: 600; }
+.source :is(.name, .mirror-name), .font-sample-names { font-size: var(--font-node-names, 12px); }
+.source :is(.amount-row, .total, .after-tax, .crypto-summary, .crypto-initial), .font-sample-amounts {
+  font-size: var(--font-node-amounts, 12px);
+  font-variant-numeric: tabular-nums;
+}
 .head input.amount, .head input.contribution {
-  width: 64px;
+  width: 5.33em;
   border-bottom: 1px dashed #556079;
 }
-.head input.initial { width: 80px; border-bottom: 1px dashed #556079; }
-.head input.pct, .head input.growth, .head input.income-growth, .head input.tax-pct, .head input.match-pct { width: 48px; border-bottom: 1px dashed #556079; }
+.head input.initial { width: 6.67em; border-bottom: 1px dashed #556079; }
+.head input.pct, .head input.growth, .head input.income-growth, .head input.tax-pct, .head input.match-pct { width: 4em; border-bottom: 1px dashed #556079; }
 .head .tax-row { color: #f2a0a0; }
 .head .growth-row { color: #9adbb4; }
 /* Zero width keeps a long list from widening the head; it fills the head's width instead. */
@@ -388,7 +417,7 @@ header {
   min-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 11px;
+  font-size: var(--font-node-details, 11px);
   color: #8a93a6;
 }
 
@@ -405,13 +434,7 @@ header {
 .money-step button:hover { color: var(--color); }
 #source-dialog .money-step button { font-size: 9px; line-height: 11px; }
 .source.investment .head, .source.investment .tail { border-style: dashed; }
-.source.crypto-funded { display: grid; height: auto; min-height: 110px; }
-.source.crypto-funded .head, .source.crypto-funded .tail {
-  position: relative;
-  grid-area: 1 / 1;
-  height: auto;
-  padding-block: 6px;
-}
+.source.crypto-funded .head, .source.crypto-funded .tail { padding-block: 6px; }
 .crypto-panel, .crypto-toggle {
   --color: #77dcdf;
   background: #19333b;
@@ -436,11 +459,11 @@ header {
   font: inherit;
 }
 .head .crypto-settings input { border-bottom: 1px dashed #377681; }
-.crypto-settings input.crypto-initial { width: 70px; }
+.crypto-settings input.crypto-initial { width: 5.83em; }
 .crypto-toggle {
   padding: 1px 5px;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--font-node-details, 11px);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -448,7 +471,7 @@ header {
 .crypto-net { color: #7ddc9f; white-space: nowrap; }
 .source.mirror .head, .source.mirror .tail { border-style: dotted; cursor: default; }
 .mirror-name { font-weight: 600; margin-right: 4px; }
-.mirror-note { font-size: 11px; color: #8a93a6; }
+.mirror-note, .font-sample-details { font-size: var(--font-node-details, 11px); color: #8a93a6; }
 .head input:focus { outline: 1px solid var(--color); }
 .head input[type="checkbox"] { accent-color: var(--color); cursor: pointer; }
 
@@ -474,20 +497,20 @@ header {
 }
 .items-btn:hover { color: var(--color); }
 
-.date { color: #8a93a6; font-size: 11px; }
+.date { color: #8a93a6; font-size: var(--font-node-details, 11px); }
 button.date {
   padding: 0;
   background: none;
   border: none;
   color: #8a93a6;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--font-node-details, 11px);
   cursor: pointer;
 }
 button.date:hover { color: var(--color); text-decoration: underline; }
 .total { font-weight: 600; }
 #sources-bar .total { color: #7ddc9f; }
-.remaining { font-size: 11px; }
+.remaining { font-size: calc(11px * var(--font-node-amounts-scale, 1)); }
 
 /* Hover tooltip */
 #context-menu {
@@ -508,7 +531,7 @@ button.date:hover { color: var(--color); text-decoration: underline; }
   border-radius: 3px;
   color: #e6e9ef;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-menus, 13px);
   text-align: left;
   cursor: pointer;
 }
@@ -533,21 +556,23 @@ button.date:hover { color: var(--color); text-decoration: underline; }
 #source-dialog form { display: flex; flex-direction: column; gap: 8px; }
 #source-dialog h2 {
   margin: 0 0 4px;
-  font-size: 13px;
+  font-size: var(--font-menus, 13px);
   color: var(--color);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 #source-dialog .prop input { width: 160px; }
 #source-dialog .prop input.amount, #source-dialog .prop input.initial, #source-dialog .prop input.contribution { width: 134px; margin-left: 4px; }
+.expense-amount-field { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; }
+#source-dialog .expense-amount-field input.amount { width: min(7.5em, 32vw); margin-left: 0; }
 #source-dialog .prop input.pct, #source-dialog .prop input.growth, #source-dialog .prop input.income-growth, #source-dialog .prop input.tax-pct, #source-dialog .prop input.match-pct { width: 148px; margin-right: 4px; }
 #source-dialog .crypto-contribution { flex-wrap: wrap; justify-content: flex-start; gap: 4px 8px; }
 #source-dialog .crypto-contribution input.contribution { width: 76px; }
-#source-dialog .crypto-settings { margin-top: 6px; font-size: 13px; }
+#source-dialog .crypto-settings { margin-top: 6px; font-size: var(--font-menus, 13px); }
 #source-dialog .prop input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--color); cursor: pointer; }
 #source-dialog [hidden] { display: none; }
 #source-dialog .prop input:focus { outline: 1px solid var(--color); }
-#source-dialog .hint { margin: -4px 0 0; font-size: 11px; color: #8a93a6; }
+#source-dialog .hint { margin: -4px 0 0; font-size: calc(11px * var(--font-menus-scale, 1)); color: #8a93a6; }
 #source-dialog .prop-actions button[type="submit"] { border-color: var(--color); }
 
 #expense-picker {
@@ -565,17 +590,17 @@ button.date:hover { color: var(--color); text-decoration: underline; }
 #expense-picker form { display: flex; flex-direction: column; gap: 8px; }
 #expense-picker h2 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--font-menus, 13px);
   color: var(--color);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-#expense-picker h3 { margin: 8px 0 2px; font-size: 11px; color: #8a93a6; text-transform: uppercase; letter-spacing: 0.05em; }
-#expense-picker .pick-all-row { display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: 12px; color: #8a93a6; cursor: pointer; }
+#expense-picker h3 { margin: 8px 0 2px; font-size: calc(11px * var(--font-menus-scale, 1)); color: #8a93a6; text-transform: uppercase; letter-spacing: 0.05em; }
+#expense-picker .pick-all-row { display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: calc(12px * var(--font-menus-scale, 1)); color: #8a93a6; cursor: pointer; }
 #expense-picker .pick-all { margin: 0; accent-color: var(--color); cursor: pointer; }
-#expense-picker .hint { margin: 0; font-size: 11px; color: #8a93a6; }
+#expense-picker .hint { margin: 0; font-size: calc(11px * var(--font-menus-scale, 1)); color: #8a93a6; }
 #expense-picker .picker-list { max-height: 50vh; overflow-y: auto; padding-right: 4px; }
-#expense-picker .pick-row { display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: 13px; cursor: pointer; }
+#expense-picker .pick-row { display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: var(--font-menus, 13px); cursor: pointer; }
 #expense-picker .pick-name { flex: 1; }
 #expense-picker .pick { margin: 0; accent-color: var(--color); cursor: pointer; }
 #expense-picker .pick-amount, #expense-picker .prop input {
@@ -606,7 +631,7 @@ button.date:hover { color: var(--color); text-decoration: underline; }
 #line-items-dialog form { display: flex; flex-direction: column; gap: 8px; }
 #line-items-dialog h2 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--font-menus, 13px);
   color: var(--color);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -622,7 +647,7 @@ button.date:hover { color: var(--color); text-decoration: underline; }
   padding: 0;
   list-style: none;
 }
-.line-items-editor li { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.line-items-editor li { display: flex; align-items: center; gap: 6px; font-size: var(--font-menus, 13px); }
 .line-items-editor input {
   padding: 2px 6px;
   background: #232c40;
@@ -645,13 +670,13 @@ button.date:hover { color: var(--color); text-decoration: underline; }
   border: 1px solid #3a4560;
   border-radius: 4px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-menus, 13px);
   cursor: pointer;
 }
 .line-items-editor .add-item:hover { background: #2d3852; }
-.line-items-editor .items-total { font-size: 13px; font-weight: 600; }
+.line-items-editor .items-total { font-size: var(--font-menus, 13px); font-weight: 600; }
 #line-items-dialog .prop-actions button { border-color: var(--color); }
-#source-dialog .line-items-section summary { font-size: 13px; color: #8a93a6; cursor: pointer; }
+#source-dialog .line-items-section summary { font-size: var(--font-menus, 13px); color: #8a93a6; cursor: pointer; }
 #source-dialog .line-items-section summary:hover { color: #e6e9ef; }
 #source-dialog .line-items-section[open] summary { margin-bottom: 8px; }
 
@@ -664,12 +689,12 @@ button.date:hover { color: var(--color); text-decoration: underline; }
   border-top-width: 4px;
   border-radius: 6px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-  font-size: 13px;
+  font-size: var(--font-menus, 13px);
 }
 #confirm-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 #confirm-dialog h2 {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: var(--font-menus, 13px);
   color: var(--color);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -688,12 +713,12 @@ button.date:hover { color: var(--color); text-decoration: underline; }
   border-top-width: 4px;
   border-radius: 6px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-  font-size: 13px;
+  font-size: var(--font-menus, 13px);
 }
 #dates-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 #dates-dialog h2 {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: var(--font-menus, 13px);
   color: var(--color);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -705,7 +730,7 @@ button.date:hover { color: var(--color); text-decoration: underline; }
   align-items: center;
   margin-bottom: 8px;
 }
-#dates-dialog .col-head { font-size: 11px; color: #8a93a6; }
+#dates-dialog .col-head { font-size: calc(11px * var(--font-menus-scale, 1)); color: #8a93a6; }
 #dates-dialog input {
   padding: 4px 6px;
   background: #232c40;
@@ -716,7 +741,7 @@ button.date:hover { color: var(--color); text-decoration: underline; }
 }
 #dates-dialog input:focus { outline: 1px solid var(--color); }
 #dates-dialog input:disabled { opacity: 0.4; }
-#dates-dialog .hint { margin: 0 0 8px; font-size: 11px; color: #8a93a6; }
+#dates-dialog .hint { margin: 0 0 8px; font-size: calc(11px * var(--font-menus-scale, 1)); color: #8a93a6; }
 #dates-dialog .prop-actions button[value="set"] { border-color: var(--color); }
 #source-dialog .type-option { display: flex; align-items: center; gap: 8px; }
 #source-dialog .pick-type {
@@ -727,7 +752,7 @@ button.date:hover { color: var(--color); text-decoration: underline; }
   border: 1px solid #3a4560;
   border-radius: 4px;
   font: inherit;
-  font-size: 14px;
+  font-size: calc(14px * var(--font-menus-scale, 1));
   text-align: left;
   cursor: pointer;
 }
@@ -739,7 +764,7 @@ button.date:hover { color: var(--color); text-decoration: underline; }
   border: 1px solid var(--color);
   border-radius: 3px;
   color: var(--color);
-  font-size: 10px;
+  font-size: calc(10px * var(--font-node-details-scale, 1));
 }
 
 /* Project drawer */
@@ -758,10 +783,12 @@ button.date:hover { color: var(--color); text-decoration: underline; }
   bottom: 0;
   left: 0;
   z-index: 41;
-  width: 300px;
+  width: min(100%, calc(235px + 5 * var(--font-menus, 13px)));
   display: flex;
   flex-direction: column;
   padding: 12px;
+  overflow: auto;
+  overflow-wrap: anywhere;
   background: #171e2e;
   border-right: 1px solid #3a4560;
   box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
@@ -772,7 +799,7 @@ button.date:hover { color: var(--color); text-decoration: underline; }
 body.drawer-open #drawer-backdrop { opacity: 1; pointer-events: auto; }
 body.drawer-open #project-drawer { transform: none; visibility: visible; }
 
-.version { margin-bottom: 6px; font-size: 11px; color: #f5c542; }
+.version { margin-bottom: 6px; font-size: calc(11px * var(--font-menus-scale, 1)); color: #f5c542; }
 
 .drawer-head {
   display: flex;
@@ -780,9 +807,9 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   justify-content: space-between;
   margin-bottom: 12px;
 }
-.drawer-head h2, #project-props h2 {
+.drawer-head h2, #project-props h2, #global-settings h2 {
   margin: 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-menus-scale, 1));
   color: #8a93a6;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -797,24 +824,25 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
 }
 #drawer-close:hover { color: #e6e9ef; }
 
-#project-new, #common-expenses, .prop-actions button {
+#project-new, #common-expenses, #open-font-settings, .prop-actions button {
   padding: 6px 12px;
   background: #232c40;
   color: #e6e9ef;
   border: 1px solid #3a4560;
   border-radius: 4px;
   font: inherit;
-  font-size: 14px;
+  font-size: calc(14px * var(--font-menus-scale, 1));
   cursor: pointer;
 }
-#project-new:hover, #common-expenses:hover, .prop-actions button:hover { background: #2d3852; }
+#project-new:hover, #common-expenses:hover, #open-font-settings:hover, .prop-actions button:hover { background: #2d3852; }
 #project-new { margin-bottom: 12px; }
-.prop-actions { display: flex; gap: 6px; margin-top: 4px; }
+.prop-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .prop-actions button { flex: 1; }
+.project-transfer-note { margin: 0; color: #f5c542; font-size: calc(12px * var(--font-menus-scale, 1)); line-height: 1.4; }
 
 #project-list {
   flex: 1;
-  min-height: 0;
+  min-height: 48px;
   overflow-y: auto;
   list-style: none;
   margin: 0;
@@ -840,7 +868,7 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   border: none;
   color: inherit;
   font: inherit;
-  font-size: 14px;
+  font-size: calc(14px * var(--font-menus-scale, 1));
   text-align: left;
   cursor: pointer;
 }
@@ -856,7 +884,7 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   outline: none;
   color: inherit;
   font: inherit;
-  font-size: 14px;
+  font-size: calc(14px * var(--font-menus-scale, 1));
 }
 .project-action {
   padding: 4px 8px;
@@ -871,7 +899,7 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
 .project-action:hover { color: #e6e9ef; }
 .project-delete:hover { color: #e26d6d; }
 
-#project-props {
+#project-props, #global-settings {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -879,16 +907,106 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   padding-top: 12px;
   border-top: 1px solid #3a4560;
 }
+#global-settings { margin-top: 24px; }
+#font-settings {
+  width: min(660px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100% - 24px);
+  padding: 16px;
+  background: #171e2e;
+  color: #e6e9ef;
+  color-scheme: dark;
+  font-size: 14px;
+  border: 1px solid #3a4560;
+  border-radius: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#font-settings::backdrop { background: rgba(0, 0, 0, 0.55); }
+.font-settings-header, .font-settings-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.font-settings-header h2 { margin: 0; font-size: 16px; }
+.font-settings-footer { margin-top: 12px; }
+.font-settings-footer p { margin: 0; color: #f5c542; }
+#font-settings button, .font-stepper input {
+  padding: 4px 8px;
+  color: inherit;
+  background: #232c40;
+  border: 1px solid #3a4560;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+}
+#font-settings button { cursor: pointer; }
+#font-settings button:not(:disabled):hover { background: #2d3852; }
+#font-settings button:disabled { opacity: 0.45; cursor: default; }
+.font-setting {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  border-top: 1px solid #3a4560;
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.font-setting label { font-weight: 600; }
+.font-stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
+#font-settings .font-stepper button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: #173964;
+  border-color: #3d6191;
+  border-radius: 50%;
+  color: #e6efff;
+  font-size: 18px;
+  line-height: 1;
+}
+#font-settings .font-stepper button:not(:disabled):hover { background: #245181; }
+.font-stepper input { width: 66px; padding: 4px 6px; appearance: textfield; }
+.font-stepper input::-webkit-inner-spin-button { appearance: none; }
+.font-sample { min-width: 0; padding: 8px; background: #0f1420; border-radius: 4px; overflow-wrap: anywhere; }
+.font-sample-timeline { font-size: var(--font-timeline, 12px); }
+.font-sample-ticks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; border-top: 1px solid #3a4560; }
+.font-sample-ticks > *::before { content: ''; display: block; width: 1px; height: 6px; margin: 0 auto; background: #8a93a6; }
+.font-sample-drag { width: fit-content; margin: 4px 0; padding: 2px 6px; background: #232c40; font-weight: 600; }
+.font-sample-node { display: grid; gap: 2px; background: #232c40; border-left: 3px solid #5fd38d; }
+.font-sample-mirror { color: #8a93a6; }
+.font-sample-hover { background: #232c40; }
+.font-sample-expense { color: #f07c7c; }
+.font-sample-muted { color: #8a93a6; }
+.font-sample-gold { color: #f5c542; }
+.font-sample-income { color: #5fd38d; }
+.font-sample-year { margin: 8px 0; padding-top: 4px; border-top: 1px solid #3a4560; }
+.font-sample-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.font-sample-legend::before { content: ''; width: 10px; height: 10px; background: #5fd38d; border-radius: 2px; }
+.font-sample-menus { display: grid; gap: 6px; font-size: var(--font-menus, 13px); }
+.font-sample-menus .project-select { padding: 0; white-space: normal; }
+.font-sample-menus .bar-label { position: static; white-space: normal; }
+.font-sample-control { padding: 2px 6px; background: #232c40; border: 1px solid #3a4560; border-radius: 4px; color: #e6e9ef; }
+.font-sample-button { justify-self: start; font-size: calc(14px * var(--font-menus-scale, 1)); }
+@media (max-width: 520px) {
+  .font-setting { grid-template-columns: minmax(0, 1fr); }
+}
 .prop {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--font-menus, 13px);
   color: #8a93a6;
 }
 .prop input {
   width: 72px;
+  min-width: 0;
   padding: 4px 6px;
   background: #232c40;
   color: #e6e9ef;
@@ -905,7 +1023,7 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   border: 1px solid #f5c542;
   border-radius: 6px;
   color: #f5e6b8;
-  font-size: 13px;
+  font-size: var(--font-menus, 13px);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 #drag-label {
@@ -915,27 +1033,33 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   background: rgba(35, 44, 64, 0.96);
   border: 1px solid #3a4560;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: var(--font-timeline, 12px);
   font-weight: 600;
-  white-space: pre;
+  max-width: calc(100vw - 16px);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   pointer-events: none;
+}
+#tooltip, .font-sample-hover {
+  font-size: var(--font-hover, 12px);
+  font-variant-numeric: tabular-nums;
 }
 #tooltip {
   position: fixed;
   z-index: 10;
-  min-width: 220px;
+  min-width: min(220px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
   padding: 10px 12px;
   background: rgba(35, 44, 64, 0.96);
   border: 1px solid #3a4560;
   border-radius: 6px;
-  font-size: 12px;
   pointer-events: none;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 #tooltip-date { color: #8a93a6; }
 #tooltip-age { font-weight: 600; margin-top: 2px; }
 .no-birth, #tooltip-age.no-birth { color: #f07c7c; }
-#tooltip-net { font-size: 16px; font-weight: 600; margin: 2px 0 4px; }
+#tooltip-net, .font-sample-net { font-size: calc(16px * var(--font-hover-scale, 1)); font-weight: 600; margin: 2px 0 4px; }
 #tooltip-net.negative { color: #f07c7c; }
 #tooltip-piggy { color: #f5c542; font-weight: 600; margin-bottom: 4px; }
 #tooltip-total { color: #5fd38d; }
@@ -943,13 +1067,13 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
 #tooltip-inflation { color: #8a93a6; margin-bottom: 8px; }
 #tooltip-year { margin-bottom: 8px; padding-top: 6px; border-top: 1px solid #3a4560; }
 #tooltip-year-title { color: #8a93a6; margin-bottom: 2px; }
-.tooltip-year-row { display: flex; justify-content: space-between; gap: 12px; }
+.tooltip-year-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
 #tooltip-year-taxes { color: #f07c7c; }
 
-.tooltip-body { display: flex; gap: 12px; align-items: center; }
+.tooltip-body { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
 #tooltip-legend { list-style: none; margin: 0; padding: 0; }
-#tooltip-legend li { display: flex; align-items: center; gap: 6px; margin: 2px 0; white-space: nowrap; }
+#tooltip-legend li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0; overflow-wrap: anywhere; }
 #tooltip-legend .swatch { width: 10px; height: 10px; border-radius: 2px; flex: none; }
 #tooltip-legend .value { color: #8a93a6; margin-left: auto; padding-left: 8px; }
 </style>
@@ -1362,13 +1486,126 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
         <button type="button" id="project-import" title="Add a project from a JSON export">Import</button>
         <input type="file" id="import-file" accept=".json,application/json" hidden>
       </div>
+      <p class="project-transfer-note">Export saves only the current project.</p>
+    </section>
+    <section id="global-settings" aria-labelledby="global-settings-title">
+      <h2 id="global-settings-title">Global Settings</h2>
+      <button type="button" id="open-font-settings" aria-haspopup="dialog" aria-controls="font-settings">Set Font Sizes</button>
     </section>
   </aside>
+
+  <dialog id="font-settings" aria-labelledby="font-settings-title">
+    <div class="font-settings-header">
+      <h2 id="font-settings-title">Set Font Sizes</h2>
+      <form method="dialog"><button type="submit" autofocus>Done</button></form>
+    </div>
+    <div class="font-setting">
+      <div>
+        <label for="font-timeline">Timeline labels</label>
+        <div class="font-stepper">
+          <button type="button" data-adjust="0.8" aria-label="Decrease timeline font size by 20%">&minus;</button>
+          <input type="number" id="font-timeline" name="timeline" min="8" max="32" step="any" value="12" required><span>px</span>
+          <button type="button" data-adjust="1.2" aria-label="Increase timeline font size by 20%">+</button>
+        </div>
+      </div>
+      <div class="font-sample font-sample-timeline">
+        <div class="font-sample-ticks"><span>Jan</span><strong>2030</strong><span>Apr</span></div>
+        <div class="font-sample-drag">Age 65 &middot; Jan 2030</div>
+        <span>Jan 2030 &ndash; Apr 2030</span>
+      </div>
+    </div>
+    <div class="font-setting">
+      <div>
+        <label for="font-node-names">Node names</label>
+        <div class="font-stepper">
+          <button type="button" data-adjust="0.8" aria-label="Decrease node name font size by 20%">&minus;</button>
+          <input type="number" id="font-node-names" name="node-names" min="8" max="32" step="any" value="12" required><span>px</span>
+          <button type="button" data-adjust="1.2" aria-label="Increase node name font size by 20%">+</button>
+        </div>
+      </div>
+      <div class="font-sample font-sample-node font-sample-names">
+        <strong>Retirement savings</strong><strong>Salary</strong><strong>Housing</strong>
+        <strong class="font-sample-mirror">Retirement payout</strong>
+      </div>
+    </div>
+    <div class="font-setting">
+      <div>
+        <label for="font-node-amounts">Node amounts</label>
+        <div class="font-stepper">
+          <button type="button" data-adjust="0.8" aria-label="Decrease node amount font size by 20%">&minus;</button>
+          <input type="number" id="font-node-amounts" name="node-amounts" min="8" max="32" step="any" value="12" required><span>px</span>
+          <button type="button" data-adjust="1.2" aria-label="Increase node amount font size by 20%">+</button>
+        </div>
+      </div>
+      <div class="font-sample font-sample-node font-sample-amounts">
+        <span>$3,200/mo</span><span>$500/mo contribution</span><strong>$125,000 balance</strong><strong>$38,400 total</strong>
+      </div>
+    </div>
+    <div class="font-setting">
+      <div>
+        <label for="font-node-details">Node details</label>
+        <div class="font-stepper">
+          <button type="button" data-adjust="0.8" aria-label="Decrease node detail font size by 20%">&minus;</button>
+          <input type="number" id="font-node-details" name="node-details" min="8" max="32" step="any" value="11" required><span>px</span>
+          <button type="button" data-adjust="1.2" aria-label="Increase node detail font size by 20%">+</button>
+        </div>
+      </div>
+      <div class="font-sample font-sample-node font-sample-details">
+        <span>Jan 2030 &ndash; Dec 2039 &middot; 401(k)</span><span>5% growth/yr &middot; 20% tax</span><span>Rent, utilities, insurance</span>
+      </div>
+    </div>
+    <div class="font-setting">
+      <div>
+        <label for="font-hover">Hover card</label>
+        <div class="font-stepper">
+          <button type="button" data-adjust="0.8" aria-label="Decrease hover card font size by 20%">&minus;</button>
+          <input type="number" id="font-hover" name="hover" min="8" max="32" step="any" value="12" required><span>px</span>
+          <button type="button" data-adjust="1.2" aria-label="Increase hover card font size by 20%">+</button>
+        </div>
+      </div>
+      <div class="font-sample font-sample-hover">
+        <div class="font-sample-muted">Jan 2030</div>
+        <strong>Age 65</strong>
+        <div class="font-sample-net">Net $1,200 / month</div>
+        <div class="font-sample-gold">Piggy bank $4,800</div>
+        <div class="font-sample-income">Income $3,200 / month</div>
+        <div class="font-sample-expense">Expenses $2,000 / month</div>
+        <div class="font-sample-muted">Inflation multiplier &times;1.030</div>
+        <div class="font-sample-year">
+          <div class="font-sample-muted">2030 totals</div>
+          <div class="tooltip-year-row"><span>Total income</span><span>$38,400</span></div>
+          <div class="tooltip-year-row"><span>Taxes</span><span class="font-sample-expense">$7,680</span></div>
+        </div>
+        <div class="font-sample-legend">Salary <span class="font-sample-muted">$3,200 &middot; 100%</span></div>
+      </div>
+    </div>
+    <div class="font-setting">
+      <div>
+        <label for="font-menus">Menus and editors</label>
+        <div class="font-stepper">
+          <button type="button" data-adjust="0.8" aria-label="Decrease menu and editor font size by 20%">&minus;</button>
+          <input type="number" id="font-menus" name="menus" min="8" max="32" step="any" value="13" required><span>px</span>
+          <button type="button" data-adjust="1.2" aria-label="Increase menu and editor font size by 20%">+</button>
+        </div>
+      </div>
+      <div class="font-sample font-sample-menus">
+        <div class="project-select"><strong>Retirement plan</strong></div>
+        <div class="bar-label">Income sources</div>
+        <div class="prop"><span>Year of birth</span><span class="font-sample-control">1965</span></div>
+        <div class="font-sample-control font-sample-button">Export</div>
+        <div>New income source</div>
+      </div>
+    </div>
+    <div class="font-settings-footer">
+      <button type="button" id="reset-font-sizes">Reset defaults</button>
+      <p id="font-settings-error" role="status" hidden>Font sizes could not be saved in this browser.</p>
+    </div>
+  </dialog>
 
   <script>
 'use strict';
 
-const APP_VERSION = 'v1.6';
+const APP_VERSION = 'v1.7';
 const LATEST_VERSION_URL = 'https://raw.githubusercontent.com/amortaza/nestegg/main/latest';
 const UPDATE_CHECK_MS = 60 * 60 * 1000;
 
@@ -1394,6 +1631,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const STORAGE_KEY = 'income-timeline-state';
 const PROJECTS_KEY = 'income-timeline-projects';
 const SAVE_NOTE_ACK_KEY = 'income-timeline-save-note-acks';
+const FONT_SIZES_KEY = 'income-timeline-font-sizes';
 const BLINK_SNOOZE_MS = 24 * 60 * 60 * 1000;
 const PROJECT_NAME_MAX = 60;
 const DEFAULT_INITIAL = 100000;
@@ -1460,6 +1698,8 @@ const inflationDialog = $('inflation-dialog');
 const birthYearDialog = $('birth-year-dialog');
 const updateDialog = $('update-dialog');
 const expensePicker = $('expense-picker');
+const fontSettings = $('font-settings');
+const fontSizes = {};
 
 // Investment-pane nodes only track a balance; the summary chart counts just income and expense.
 const KINDS = {
@@ -1485,10 +1725,14 @@ const rangeEnd = () => (state.endYear - BASE_YEAR) * 12;
 const inRange = (s) => s.end > rangeStart() && s.start < rangeEnd();
 const span = () => state.viewEnd - state.viewStart;
 const barWidth = () => summaryBar.clientWidth;
+const isRepresentableView = (start, viewSpan) => (
+  Number.isSafeInteger(Math.floor(start)) && Number.isSafeInteger(Math.ceil(start + viewSpan))
+);
 const monthToX = (m) => ((m - state.viewStart) / span()) * barWidth();
 const xToMonth = (x) => state.viewStart + (x / barWidth()) * span();
 const localX = (e, el) => e.clientX - el.getBoundingClientRect().left;
-const monthLabel = (m) => `${MONTHS[m % 12]} ${BASE_YEAR + Math.floor(m / 12)}`;
+const monthName = (month) => MONTHS[(month % 12 + 12) % 12];
+const monthLabel = (month) => `${monthName(month)} ${BASE_YEAR + Math.floor(month / 12)}`;
 const money = (n) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 const withCommas = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 0 });
 // Expenses step up once per calendar year after the inflation starting year.
@@ -1753,6 +1997,7 @@ function applySavedState(saved) {
         kind,
         name,
         monthly: items.length ? itemsTotal(items) : Math.max(0, s.monthly),
+        ...(kind === 'expense' ? { expensePeriod: s.expensePeriod === 'yr' ? 'yr' : 'mo' } : {}),
         items,
         start: s.start,
         end: s.end,
@@ -1801,9 +2046,12 @@ function applySavedState(saved) {
   state.viewStart = rangeStart();
   state.viewEnd = rangeEnd();
   if (!legacyFullRange && Number.isFinite(saved.viewStart) && Number.isFinite(saved.viewEnd)) {
-    const viewSpan = clamp(saved.viewEnd - saved.viewStart, MIN_SPAN, rangeEnd() - rangeStart());
-    state.viewStart = clamp(saved.viewStart + shift, 0, MAX_MONTH - viewSpan);
-    state.viewEnd = state.viewStart + viewSpan;
+    const viewSpan = Math.max(saved.viewEnd - saved.viewStart, MIN_SPAN);
+    const viewStart = saved.viewStart + shift;
+    if (isRepresentableView(viewStart, viewSpan)) {
+      state.viewStart = viewStart;
+      state.viewEnd = viewStart + viewSpan;
+    }
   }
 }
 
@@ -1988,17 +2236,16 @@ function setDrawer(open) {
 
 // ---------- View (zoom / pan) ----------
 
-// Panning may leave the project's year range, but not the app's full timeline.
 function setView(start, newSpan) {
-  newSpan = clamp(newSpan, MIN_SPAN, rangeEnd() - rangeStart());
-  start = clamp(start, 0, MAX_MONTH - newSpan);
+  newSpan = Math.max(newSpan, MIN_SPAN);
+  if (!isRepresentableView(start, newSpan)) return;
   state.viewStart = start;
   state.viewEnd = start + newSpan;
   render();
 }
 
 function zoomAt(factor, anchorMonth) {
-  const newSpan = clamp(span() * factor, MIN_SPAN, rangeEnd() - rangeStart());
+  const newSpan = Math.max(span() * factor, MIN_SPAN);
   const ratio = (anchorMonth - state.viewStart) / span();
   setView(anchorMonth - ratio * newSpan, newSpan);
 }
@@ -2020,8 +2267,15 @@ function setupCanvas(canvas) {
 }
 
 function tickStep() {
-  const pxPerMonth = barWidth() / span();
-  return [1, 3, 6, 12, 24, 60, 120].find((s) => s * pxPerMonth >= 70) ?? 120;
+  const yearLabelLength = Math.max(
+    String(BASE_YEAR + Math.floor(state.viewStart / 12)).length,
+    String(BASE_YEAR + Math.floor(state.viewEnd / 12)).length,
+  );
+  const monthsPerTick = span() * Math.max(70, yearLabelLength * fontSizes.timeline * 2 / 3 + 8) / Math.max(1, barWidth());
+  const monthStep = [1, 3, 6].find((months) => months >= monthsPerTick);
+  if (monthStep !== undefined) return monthStep;
+  const unit = 12 * 10 ** Math.max(0, Math.floor(Math.log10(monthsPerTick / 12)));
+  return [unit, 2 * unit, 5 * unit].find((months) => months >= monthsPerTick) ?? 10 * unit;
 }
 
 function drawTimeline() {
@@ -2044,7 +2298,7 @@ function drawTimeline() {
   ctx.stroke();
 
   const step = tickStep();
-  ctx.font = '12px system-ui, sans-serif';
+  ctx.font = `${fontSizes.timeline}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   for (let m = Math.ceil(state.viewStart / step) * step; m <= state.viewEnd; m += step) {
@@ -2057,7 +2311,7 @@ function drawTimeline() {
     ctx.lineTo(x, mid + len);
     ctx.stroke();
     ctx.fillStyle = isYear ? '#e6e9ef' : '#8a93a6';
-    ctx.fillText(isYear ? String(BASE_YEAR + m / 12) : MONTHS[m % 12], x, mid + 18);
+    ctx.fillText(isYear ? String(BASE_YEAR + m / 12) : monthName(m), x, mid + 18);
   }
 }
 
@@ -2118,11 +2372,12 @@ function drawSummary() {
       ctx.lineTo(Math.round(x) + 0.5, h);
     }
     ctx.stroke();
-    ctx.font = '12px system-ui, sans-serif';
+    ctx.font = `${fontSizes.timeline}px system-ui, sans-serif`;
     ctx.fillStyle = '#e6e9ef';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(rangeLabel(selection), Math.max(x0, 0) + 4, 22);
+    const headerHeight = summaryBar.querySelector('.bar-label').offsetHeight;
+    ctx.fillText(rangeLabel(selection), Math.max(x0, 0) + 4, Math.max(22, headerHeight + 8, fontSizes.timeline + 8));
   }
 
   const income = [];
@@ -2199,12 +2454,6 @@ function drawSummary() {
 
   clipped(0, grayX, () => drawLines(SUMMARY_COLORS));
   clipped(grayX, w, () => drawLines(SUMMARY_GRAYS));
-
-  ctx.font = '12px system-ui, sans-serif';
-  ctx.fillStyle = '#8a93a6';
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'top';
-  ctx.fillText(`peak ${money(max)}/mo`, w - 8, 6);
 }
 
 // ---------- Income & expense sources ----------
@@ -2258,10 +2507,14 @@ function addSource(kind, month) {
 }
 
 function removeSource(id) {
+  const sources = allSources();
+  const affectedKinds = new Set(sources.filter((source) => source.id === id || source.mirrorOf === id).map((source) => source.kind));
+  for (const source of sources) {
+    if (affectedKinds.has(source.kind)) laneOf.delete(source.id);
+  }
   state.sources = state.sources.filter((s) => s.id !== id);
   sourceEls.get(id).root.remove();
   sourceEls.delete(id);
-  laneOf.delete(id);
   render();
 }
 
@@ -2335,10 +2588,10 @@ function createMirrorEl(m, inv) {
     <div class="head">
       <div class="row"><span class="mirror-name"></span><span class="date start"></span></div>
       ${isIncome
-    ? `<div class="row">$<span class="mirror-amount"></span> initial</div>
+    ? `<div class="row amount-row">$<span class="mirror-amount"></span> initial</div>
       <div class="row"><input type="number" class="pct" min="0" max="100" step="0.1" title="Yearly withdrawal % of current balance">% draw/yr</div>
       <div class="mirror-note"></div>`
-    : `<div class="row">$<span class="mirror-amount"></span>/mo</div>
+    : `<div class="row amount-row">$<span class="mirror-amount"></span>/mo</div>
       <div class="mirror-note">Investment contribution (read only)</div>`}
     </div>
     <div class="tail">
@@ -2377,14 +2630,14 @@ function createSourceEl(s) {
   const isPot = s.investment || isInvestment;
   const itemLabels = s.items.map((item) => item.label.trim()).filter(Boolean).join(', ');
   const amountRows = isPot
-    ? `<div class="row">$<input type="text" inputmode="numeric" class="initial" title="Initial amount">${MONEY_STEPPER}</div>
+    ? `<div class="row amount-row">$<input type="text" inputmode="numeric" class="initial" title="Initial amount">${MONEY_STEPPER}</div>
        ${s.investment ? '<div class="row"><input type="number" class="pct" min="0" max="100" step="0.1" title="Yearly withdrawal % of current balance">% draw/yr</div>' : ''}
-      ${isInvestment ? `<div class="row">$<input type="text" inputmode="numeric" class="contribution" title="Monthly contribution">${MONEY_STEPPER}/mo ${CRYPTO_NET_LABEL} ${CRYPTO_TOGGLE}</div>
+      ${isInvestment ? `<div class="row amount-row">$<input type="text" inputmode="numeric" class="contribution" title="Monthly contribution">${MONEY_STEPPER}/mo ${CRYPTO_NET_LABEL} ${CRYPTO_TOGGLE}</div>
       ${CRYPTO_SETTINGS}
       ${type.match ? '<div class="row"><input type="number" class="match-pct" min="0" max="200" step="1" title="Employer match, % of your contribution">% match</div>' : ''}` : ''}
        <div class="row growth-row"><input type="number" class="growth" min="-100" max="100" step="0.1" title="Yearly growth %">% growth/yr</div>
        ${isInvestment && type.taxLabel ? `<div class="row tax-row"><input type="number" class="tax-pct" min="0" max="100" step="0.1" title="${type.taxLabel}">% ${type.taxLabel.toLowerCase()}</div>` : ''}`
-    : `<div class="row">$${amountField(s)}/mo${s.kind === 'expense' ? ` ${lineItemsButton(s)}` : ''}</div>
+    : `<div class="row amount-row">$${amountField(s)}${s.kind === 'expense' ? `${EXPENSE_PERIOD_SELECT} ${lineItemsButton(s)}` : '/mo'}</div>
        ${itemLabels ? '<div class="items-list"></div>' : ''}
        ${s.kind === 'income' ? '<div class="row growth-row"><input type="number" class="income-growth" min="-100" max="100" step="0.1" title="Yearly growth %">% growth/yr</div>' : ''}`;
   root.innerHTML = `
@@ -2452,10 +2705,13 @@ function createSourceEl(s) {
     q('.pct').value = s.withdrawPct;
     q('.pct').addEventListener('input', (e) => { s.withdrawPct = clamp(Number(e.target.value) || 0, 0, 100); render(); });
   } else if (!isPot) {
-    if (!s.items.length) bindMoneyInput(q('.amount'), 50, () => s.monthly, (v) => { s.monthly = v; });
+    if (!s.items.length) bindAmountInput(q('.amount'), s);
     if (s.kind === 'income') bindIncomeGrowthInput(q('.income-growth'), s);
   }
-  if (s.kind === 'expense') q('.items-btn').addEventListener('click', () => openLineItems(s));
+  if (s.kind === 'expense') {
+    bindExpensePeriod(q('.expense-period'), s);
+    q('.items-btn').addEventListener('click', () => openLineItems(s));
+  }
   let updateCrypto;
   if (isInvestment) {
     updateCrypto = bindCryptoControls(q, s);
@@ -2503,11 +2759,32 @@ function fitNameInput(input) {
   input.style.width = `${Math.ceil(measureCtx.measureText(input.value).width) + 2}px`;
 }
 
-// With line items the monthly amount is their sum, so it's shown rather than edited.
+const EXPENSE_PERIOD_SELECT = '<select class="expense-period" aria-label="Expense frequency"><option value="mo">/mo</option><option value="yr">/yr</option></select>';
+const expensePeriodMonths = (source) => source.expensePeriod === 'yr' ? 12 : 1;
+const displayedAmount = (source, monthly = source.monthly) => monthly * expensePeriodMonths(source);
+
+// With line items the amount is their sum, so it's shown rather than edited.
 const amountField = (s) => (s.items.length
-  ? `<span class="items-sum">${withCommas(s.monthly)}</span>`
-  : `<input type="text" inputmode="numeric" class="amount">${MONEY_STEPPER}`);
+  ? `<span class="items-sum">${withCommas(displayedAmount(s))}</span>`
+  : `<input type="text" inputmode="numeric" class="amount" aria-label="${s.kind === 'expense' ? 'Amount' : 'Monthly amount'}">${MONEY_STEPPER}`);
 const lineItemsButton = (s) => `<button type="button" class="items-btn" title="Line items" aria-label="Line items">&#9776;${s.items.length ? ` ${s.items.length}` : ''}</button>`;
+
+function bindAmountInput(input, source) {
+  bindMoneyInput(input, 50, () => displayedAmount(source), (amount) => { source.monthly = amount / expensePeriodMonths(source); });
+}
+
+function bindExpensePeriod(select, source, onChange = () => {}) {
+  select.value = source.expensePeriod ?? 'mo';
+  select.addEventListener('change', () => {
+    const previousMonths = expensePeriodMonths(source);
+    source.expensePeriod = select.value;
+    const newMonths = expensePeriodMonths(source);
+    for (const item of source.items) item.amount = item.amount * previousMonths / newMonths;
+    source.monthly = source.items.length ? itemsTotal(source.items) : source.monthly * previousMonths / newMonths;
+    onChange();
+    render();
+  });
+}
 
 const lineItemsDialog = $('line-items-dialog');
 
@@ -2532,7 +2809,8 @@ function renderLineItemsEditor(container, s, onChange = () => {}) {
     <div class="items-total"></div>`;
   const list = container.querySelector('.line-items');
   const total = container.querySelector('.items-total');
-  const showTotal = () => { total.textContent = `Total ${money(s.monthly)} / month`; };
+  const yearly = s.expensePeriod === 'yr';
+  const showTotal = () => { total.textContent = `Total ${money(displayedAmount(s))} / ${yearly ? 'year' : 'month'}`; };
   const sync = () => {
     if (s.items.length) s.monthly = itemsTotal(s.items);
     showTotal();
@@ -2543,7 +2821,7 @@ function renderLineItemsEditor(container, s, onChange = () => {}) {
     const li = document.createElement('li');
     li.innerHTML = `<input type="checkbox" class="item-active" title="Active" aria-label="Active">
       <input type="text" class="item-label" maxlength="40" placeholder="Label" aria-label="Label">
-      <span>$<input type="text" inputmode="numeric" class="item-amount" aria-label="Monthly cost">${MONEY_STEPPER}</span>
+      <span>$<input type="text" inputmode="numeric" class="item-amount" aria-label="${yearly ? 'Yearly' : 'Monthly'} cost">${MONEY_STEPPER}</span>
       <button type="button" class="delete" title="Remove item" aria-label="Remove item">&times;</button>`;
     const activeBox = li.querySelector('.item-active');
     activeBox.checked = item.active;
@@ -2557,7 +2835,10 @@ function renderLineItemsEditor(container, s, onChange = () => {}) {
     const label = li.querySelector('.item-label');
     label.value = item.label;
     label.addEventListener('input', () => { item.label = label.value; rebuildSourceEl(s); render(); });
-    bindMoneyInput(li.querySelector('.item-amount'), 50, () => item.amount, (v) => { item.amount = v; sync(); });
+    bindMoneyInput(li.querySelector('.item-amount'), 50, () => displayedAmount(s, item.amount), (amount) => {
+      item.amount = amount / expensePeriodMonths(s);
+      sync();
+    });
     li.querySelector('.delete').addEventListener('click', () => {
       s.items.splice(s.items.indexOf(item), 1);
       li.remove();
@@ -2744,7 +3025,7 @@ function moveStartToNextYear(s, anchor) {
 
 function enableEdgeDrag(handle, s, edge) {
   handle.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.target.closest('input, button, label')) return;
+    if (e.button !== 0 || e.target.closest('input, button, label, select')) return;
     e.preventDefault();
     handle.setPointerCapture(e.pointerId);
     dragging = true;
@@ -2834,14 +3115,16 @@ function layoutSources(kind) {
   // Mirrors always take the top lanes.
   assignLanes(placed.filter((p) => p.s.mirrorOf), 0);
   assignLanes(placed.filter((p) => !p.s.mirrorOf), laneEnds.length);
-  let top = LANES_TOP;
+  const { bar } = KINDS[kind];
+  const header = bar.querySelector('.bar-head');
+  let top = Math.max(LANES_TOP, header.offsetTop + header.offsetHeight + 10);
   const laneTops = Array.from(laneEnds, (_, lane) => {
     const offset = top;
     top += laneHeights[lane] ?? LANE_H;
     return offset;
   });
   for (const p of placed) positionSource(p, laneTops[laneOf.get(p.s.id)]);
-  KINDS[kind].bar.style.height = `${Math.max(BAR_H, top + 8)}px`;
+  bar.style.height = `${Math.max(BAR_H, top + 8)}px`;
 }
 
 function positionSource({ s, tailW, x0, x1 }, top) {
@@ -3068,6 +3351,7 @@ function openExpensePicker() {
 function renderSourceForm(s) {
   const type = INVESTMENT_TYPES[s.investmentType];
   const isInvestment = s.kind === 'investment';
+  const isExpense = s.kind === 'expense';
   const investmentToggle = s.kind === 'income'
     ? '<label class="prop">Investment <input type="checkbox" class="investment"></label>'
     : '';
@@ -3086,9 +3370,9 @@ function renderSourceForm(s) {
       <label class="prop invest-row">Growth / yr <span><input type="number" class="growth" min="-100" max="100" step="0.1">%</span></label>
       ${isInvestment && type.taxLabel ? `<label class="prop invest-row">${type.taxLabel} <span><input type="number" class="tax-pct" min="0" max="100" step="0.1">%</span></label>` : ''}`
     : '';
-  const monthlyRow = s.kind !== 'investment'
-    ? '<label class="prop monthly-row">Monthly amount <span class="monthly-field"></span></label>'
-    : '';
+  const monthlyRow = isExpense
+    ? '<div class="prop monthly-row"><span>Amount</span><span class="monthly-field expense-amount-field"></span></div>'
+    : s.kind === 'income' ? '<label class="prop monthly-row">Monthly amount <span class="monthly-field"></span></label>' : '';
   // Collapsed by default to keep the dialog short.
   const lineItemsRow = s.kind === 'expense'
     ? '<details class="line-items-section"><summary></summary><div class="line-items-editor"></div></details>'
@@ -3121,17 +3405,22 @@ function renderSourceForm(s) {
   nameInput.value = s.name;
   nameInput.addEventListener('input', () => { s.name = nameInput.value; saveState(); });
   const monthlyField = q('.monthly-field');
-  const showMonthly = () => {
-    monthlyField.innerHTML = `$${amountField(s)}`;
-    if (!s.items.length) bindMoneyInput(q('.amount'), 50, () => s.monthly, (v) => { s.monthly = v; });
-  };
-  if (monthlyField) showMonthly();
-  if (lineItemsRow) {
-    const summary = q('.line-items-section summary');
-    const showCount = () => { summary.textContent = `Line items${s.items.length ? ` (${s.items.length})` : ''}`; };
+  const summary = q('.line-items-section summary');
+  const showCount = () => { summary.textContent = `Line items${s.items.length ? ` (${s.items.length})` : ''}`; };
+  const showLineItems = () => {
     renderLineItemsEditor(q('.line-items-editor'), s, () => { showMonthly(); showCount(); });
     showCount();
-  }
+  };
+  const showMonthly = () => {
+    monthlyField.innerHTML = `$${amountField(s)}${isExpense ? EXPENSE_PERIOD_SELECT : ''}`;
+    if (!s.items.length) bindAmountInput(q('.amount'), s);
+    if (isExpense) bindExpensePeriod(q('.expense-period'), s, () => {
+      rebuildSourceEl(s);
+      showLineItems();
+    });
+  };
+  if (monthlyField) showMonthly();
+  if (lineItemsRow) showLineItems();
   if (investmentRows) {
     bindMoneyInput(q('.initial'), 1000, () => s.initial, (v) => { s.initial = v; });
     q('.growth').value = s.growthPct;
@@ -3308,7 +3597,11 @@ function renderLegend(slices, total) {
 }
 
 function showTooltip(e) {
-  const m = clamp(Math.floor(xToMonth(localX(e, summaryBar))), rangeStart(), rangeEnd() - 1);
+  const m = Math.floor(xToMonth(localX(e, summaryBar)));
+  if (m < rangeStart() || m >= rangeEnd()) {
+    tooltip.hidden = true;
+    return;
+  }
   const slices = allSources()
     .filter((s) => s.kind === 'income' && s.active)
     .map((s, i) => ({ name: s.name, color: pieColor(i), value: amountAt(s, m) }))
@@ -3368,8 +3661,8 @@ function placeAtMouse(el, e) {
   let top = e.clientY + pad;
   if (left + el.offsetWidth > window.innerWidth) left = e.clientX - pad - el.offsetWidth;
   if (top + el.offsetHeight > window.innerHeight) top = e.clientY - pad - el.offsetHeight;
-  el.style.left = `${left}px`;
-  el.style.top = `${top}px`;
+  el.style.left = `${clamp(left, 0, Math.max(0, window.innerWidth - el.offsetWidth))}px`;
+  el.style.top = `${clamp(top, 0, Math.max(0, window.innerHeight - el.offsetHeight))}px`;
 }
 
 // ---------- Render & events ----------
@@ -3472,7 +3765,7 @@ for (const bar of [timelineBar, investmentsBar, sourcesBar, expensesBar]) {
     if (dragging) return;
     const el = e.target.closest('.source');
     const s = el ? allSources().find((src) => String(src.id) === el.dataset.id) : null;
-    showDragLabel(e, clamp(Math.floor(xToMonth(localX(e, bar))), rangeStart(), rangeEnd() - 1), s);
+    showDragLabel(e, Math.floor(xToMonth(localX(e, bar))), s);
   });
   bar.addEventListener('pointerleave', () => { if (!dragging) dragLabel.hidden = true; });
 }
@@ -3563,6 +3856,7 @@ document.addEventListener('pointerdown', (e) => {
   if (!e.target.matches('.active')) notice.hidden = true;
 });
 projectName.addEventListener('click', () => setDrawer(true));
+$('open-font-settings').addEventListener('click', () => fontSettings.showModal());
 saveNote.addEventListener('click', () => saveInfo.showModal());
 saveNoteAck.addEventListener('click', () => {
   storeSaveNoteAck(projects.activeId, Date.now());
@@ -3596,7 +3890,7 @@ $('import-file').addEventListener('change', (e) => {
   if (file) importProject(file);
 });
 document.addEventListener('keydown', (e) => {
-  const popup = [taxInfo, investmentInfo, confirmDialog, expensePicker, inflationDialog, updateDialog, lineItemsDialog, datesDialog].find((d) => d.open);
+  const popup = [taxInfo, investmentInfo, confirmDialog, expensePicker, inflationDialog, updateDialog, lineItemsDialog, datesDialog, fontSettings].find((d) => d.open);
   if (e.key === 'Escape' && popup) {
     // Left to itself, the browser may close the dialog or drawer underneath instead of the popup.
     e.preventDefault();
@@ -3618,6 +3912,63 @@ document.addEventListener('keydown', (e) => {
 });
 window.addEventListener('resize', render);
 
+function initFontSettings() {
+  const saved = readJSON(FONT_SIZES_KEY);
+  const inputs = [...fontSettings.querySelectorAll('input[name]')];
+  const apply = (input, size) => {
+    fontSizes[input.name] = size;
+    document.documentElement.style.setProperty(`--font-${input.name}`, `${size}px`);
+    document.documentElement.style.setProperty(`--font-${input.name}-scale`, size / Number(input.defaultValue));
+    for (const button of input.parentElement.querySelectorAll('[data-adjust]')) {
+      button.disabled = Number(button.dataset.adjust) < 1 ? size <= Number(input.min) : size >= Number(input.max);
+    }
+  };
+  const refresh = (name) => {
+    $('font-settings-error').hidden = writeJSON(FONT_SIZES_KEY, fontSizes);
+    if (!name || name === 'timeline' || name === 'menus') {
+      drawTimeline();
+      drawSummary();
+    }
+    if (!name || name.startsWith('node-') || name === 'menus') {
+      if (!name || name === 'node-names') {
+        for (const { root } of sourceEls.values()) {
+          const input = root.querySelector('.head .name');
+          if (input) fitNameInput(input);
+        }
+      }
+      for (const kind of Object.keys(KINDS)) layoutSources(kind);
+    }
+  };
+  for (const input of inputs) {
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const size = saved?.[input.name];
+    input.value = Number.isFinite(size) && size >= min && size <= max ? size : input.defaultValue;
+    apply(input, input.valueAsNumber);
+    input.addEventListener('input', () => {
+      if (!input.validity.valid) return;
+      apply(input, input.valueAsNumber);
+      refresh(input.name);
+    });
+    input.addEventListener('blur', () => { input.value = fontSizes[input.name]; });
+    for (const button of input.parentElement.querySelectorAll('[data-adjust]')) {
+      button.addEventListener('click', () => {
+        const next = fontSizes[input.name] * Number(button.dataset.adjust);
+        input.value = clamp(Math.round(next * 100) / 100, min, max);
+        apply(input, input.valueAsNumber);
+        refresh(input.name);
+      });
+    }
+  }
+  $('reset-font-sizes').addEventListener('click', () => {
+    for (const input of inputs) {
+      input.value = input.defaultValue;
+      apply(input, input.valueAsNumber);
+    }
+    refresh();
+  });
+}
+
 async function checkForUpdate() {
   let latest;
   try {
@@ -3634,6 +3985,7 @@ async function checkForUpdate() {
 }
 
 $('app-version').textContent = APP_VERSION;
+initFontSettings();
 loadProjects();
 loadState();
 renderProjects();
