@@ -130,6 +130,8 @@ dialog:not(#font-settings) {
 }
 #save-info p, #save-info ul, #tax-info p, #tax-info ul, #investment-info p, #investment-info ul, #update-dialog p { margin: 0 0 8px; }
 #save-info ul, #tax-info ul, #investment-info ul { padding-left: 20px; }
+#update-dialog ol { margin: 0 0 8px; padding-left: 20px; }
+#update-dialog li + li { margin-top: 4px; }
 #investment-info {
   width: min(540px, calc(100vw - 24px));
   max-width: none;
@@ -1467,7 +1469,14 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
     <form method="dialog">
       <h2 id="update-dialog-title">New version available</h2>
       <p>Current version: <strong id="update-current"></strong><br>Updated version: <strong id="update-latest"></strong></p>
-      <p>Press <strong>Ctrl+F5</strong> to load the newest version. You may need to press it more than once.</p>
+      <ol>
+        <li>Press <strong>Ctrl+F5</strong> to reload. Try it more than once if needed.</li>
+        <li>If it still doesn't update, open your browsing history.</li>
+        <li>Search for <code>https://amortaza.github.io/nestegg/</code>.</li>
+        <li>Delete only the matching history entries.</li>
+        <li>Reopen Nestegg.</li>
+      </ol>
+      <p>Don't clear cookies or site data. Your projects are saved in this browser.</p>
       <div class="prop-actions"><button>Got it</button></div>
     </form>
   </dialog>
@@ -1623,7 +1632,7 @@ body.drawer-open #project-drawer { transform: none; visibility: visible; }
   <script>
 'use strict';
 
-const APP_VERSION = 'v1.8';
+const APP_VERSION = 'v1.9';
 const LATEST_VERSION_URL = 'https://raw.githubusercontent.com/amortaza/nestegg/main/latest';
 const UPDATE_CHECK_MS = 60 * 60 * 1000;
 
